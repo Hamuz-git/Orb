@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"slices"
 )
 
 func main() {
@@ -22,6 +23,9 @@ func main() {
 	case "install", "add", "-S":
 		if packageNameMissing() {
 			fmt.Println("Specifica il nome del pacchetto")
+			return
+		}
+		if !askConfirm() {
 			return
 		}
 		install(os.Args[2])
@@ -50,7 +54,12 @@ func main() {
 			fmt.Println("Specifica il nome del pacchetto")
 			return
 		}
-		search("pacman", os.Args[2])
+		for _, pkgManager := range installed {
+			if pkgManager == "pacman" && aurhpp(installed) {
+				continue
+			}
+			search(pkgManager, os.Args[2])
+		}
 	case "info":
 		if packageNameMissing() {
 			fmt.Println("Specifica il nome del pacchetto")
@@ -70,11 +79,16 @@ func packageNameMissing() bool {
 func install(name string) {
 	fmt.Println("Vuoi installare", name)
 }
-func remove(manager, name string) {
+func remove(name string) {
 	fmt.Println("vuoi disinstallare", name)
 }
-func search(name string) {
-	out, err := exec.Command("manager", "-Ss", name).Output()
+func search(manager, name string) {
+	fmt.Println("==", manager, "==")
+	srFlag := "-Ss"
+	if manager == "flatpak" {
+		srFlag = "search"
+	}
+	out, err := exec.Command(manager, srFlag, name).Output()
 	if err != nil {
 		fmt.Println("errore:", err)
 		return
@@ -102,4 +116,13 @@ func findPkgManager(pkgManagers []string) []string {
 		}
 	}
 	return installed
+}
+func aurhpp(installed []string) bool {
+	return slices.Contains(installed, "paru") || slices.Contains(installed, "yay")
+}
+func askConfirm() bool {
+	var sn string
+	fmt.Print("Vuoi continuare? [S/n] ")
+	fmt.Scanln(&sn)
+	return sn == "s" || sn == "S" || sn == ""
 }
