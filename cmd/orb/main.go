@@ -34,21 +34,45 @@ func main() {
 			fmt.Println("Specifica il nome del pacchetto")
 			return
 		}
+		if !askConfirm() {
+			return
+		}
 		remove(os.Args[2])
 	case "removedeps", "-Rs":
 		if packageNameMissing() {
 			fmt.Println("Specifica il nome del pacchetto")
 			return
 		}
+		if !askConfirm() {
+			return
+		}
 		removedeps(os.Args[2])
 	case "update", "-Sy", "refresh":
+		if !askConfirm() {
+			return
+		}
 		if packageNameMissing() {
 			fmt.Println("Vuoi aggiornare l'elenco dei pacchetti?")
 			return
 		}
 		update(os.Args[2])
 	case "updateall", "-Syu", "upgrade":
-		fmt.Println("Vuoi aggiornare tutti i pacchetti?")
+		if !askConfirm() {
+			return
+		}
+		for _, pkgManager := range installed {
+			if pkgManager == "pacman" && aurhpp(installed) {
+				continue
+			}
+			if pkgManager != "flatpak" {
+				fmt.Println("Skipping", (pkgManager))
+				continue
+			}
+			err := excmd(pkgManager, upargument(pkgManager))
+			if err != nil {
+				fmt.Println("errore:", err)
+			}
+		}
 	case "search":
 		if packageNameMissing() {
 			fmt.Println("Specifica il nome del pacchetto")
@@ -125,4 +149,21 @@ func askConfirm() bool {
 	fmt.Print("Vuoi continuare? [S/n] ")
 	fmt.Scanln(&sn)
 	return sn == "s" || sn == "S" || sn == ""
+}
+func upargument(pkgManager string) []string {
+	switch pkgManager {
+	case "pacman", "paru", "yay":
+		return []string{"-Syu", "--noconfirm"}
+	case "flatpak":
+		return []string{"update", "-y"}
+	default:
+		return nil
+	}
+}
+func excmd(pkgManager string, argument []string) error {
+	cmd := exec.Command(pkgManager, argument...)
+	cmd.Stdin = os.Stdin
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	return cmd.Run()
 }
