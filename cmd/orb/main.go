@@ -60,6 +60,7 @@ func main() {
 		if !askConfirm() {
 			return
 		}
+		var summary []string
 		for _, pkgManager := range installed {
 			if pkgManager == "pacman" && aurhpp(installed) {
 				continue
@@ -71,7 +72,13 @@ func main() {
 			err := excmd(pkgManager, upargument(pkgManager))
 			if err != nil {
 				fmt.Println("errore:", err)
+				summary = append(summary, pkgManager+":failed")
+			} else {
+				summary = append(summary, pkgManager+":ok")
 			}
+		}
+		for _, line := range summary {
+			fmt.Println(line)
 		}
 	case "search":
 		if packageNameMissing() {
