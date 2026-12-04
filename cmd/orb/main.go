@@ -8,8 +8,11 @@ import (
 )
 
 func main() {
+	err := runAction("paru", "list", "")
+	fmt.Println(err)
 	pkgManagers := []string{"pacman", "paru", "yay", "flatpak"}
 	installed := findPkgManager(pkgManagers)
+	fmt.Println(chooseManager(installed))
 
 	fmt.Println(installed)
 	if len(os.Args) < 2 {
@@ -63,10 +66,12 @@ func main() {
 		var summary []string
 		for _, pkgManager := range installed {
 			if pkgManager == "pacman" && aurhpp(installed) {
+				summary = append(summary, pkgManager+":covered by AUR helper")
 				continue
 			}
 			if pkgManager != "flatpak" {
 				fmt.Println("Skipping", (pkgManager))
+				summary = append(summary, pkgManager+":skipped (test)")
 				continue
 			}
 			err := excmd(pkgManager, upargument(pkgManager))
@@ -173,4 +178,73 @@ func excmd(pkgManager string, argument []string) error {
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	return cmd.Run()
+}
+func flagsFor(manager, action string) []string {
+	if manager == "flatpak" {
+		switch action {
+		case "install":
+			return []string{"install", "-y"}
+		case "remove":
+			return []string{"uninstall", "-y"}
+		case "info":
+			return []string{"info"}
+		case "list":
+			return []string{"list"}
+		default:
+			return nil
+		}
+	}
+	switch action {
+	case "install":
+		return []string{"-S", "--noconfirm"}
+	case "remove":
+		return []string{"-R", "--noconfirm"}
+	case "removedeps":
+		return []string{"-Rs", "--noconfirm"}
+	case "info":
+		return []string{"-Si"}
+	case "list":
+		return []string{"-Q"}
+	default:
+		return nil
+	}
+}
+func buildCmd(manager, action, name string) []string {
+	cmd := append([]string{manager}, flagsFor(manager, action)...)
+	if name != "" {
+		cmd = append(cmd, name)
+	}
+	if manager == "pacman" {
+		cmd = append([]string{"sudo"}, cmd...)
+	}
+	return cmd
+}
+func runAction(manager, action, name string) error {
+	cmd := buildCmd(manager, action, name)
+	return excmd(cmd[0], cmd[1:])
+}
+func chooseManager(installed []string) string {
+	var choices []string
+	for _, pkgManager := range installed {
+		if pkgManager == "pacman" && aurhpp(installed) {
+			continue
+		}
+		choices = append(choices, pkgManager)
+	}
+	if len(choices) == 0 {
+		return ""
+	}
+	if len(choices) == 1 {
+		return choices[0]
+	}
+	for i, pkgManager := range choices {
+		fmt.Println(i+1, pkgManager)
+	}
+	var choice int
+	fmt.Print("Scegli: ")
+	fmt.Scanln(&choice)
+	if choice < 1 || choice > len(choices) {
+		return ""
+	}
+	return choices[choice-1]
 }
