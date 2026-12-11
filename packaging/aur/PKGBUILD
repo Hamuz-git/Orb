@@ -1,0 +1,20 @@
+# Maintainer: Hamuz <put your email here>
+pkgname=orb-bin
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="One command for all your package managers"
+arch=('x86_64' 'aarch64')
+url="https://github.com/Hamuz-git/Orb"
+license=('GPL-3.0-only')
+provides=('orb')
+conflicts=('orb')
+optdepends=('glow: render orb help as Markdown' 'less: full-screen pager for orb help')
+source_x86_64=("$pkgname-$pkgver-x86_64.tar.gz::$url/releases/download/v$pkgver/orb_linux_amd64.tar.gz")
+source_aarch64=("$pkgname-$pkgver-aarch64.tar.gz::$url/releases/download/v$pkgver/orb_linux_arm64.tar.gz")
+# Replace SKIP with the real checksums: run "updpkgsums" in the folder of this file
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
+
+package() {
+  install -Dm755 orb "$pkgdir/usr/bin/orb"
+}

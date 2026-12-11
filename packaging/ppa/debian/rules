@@ -1,0 +1,16 @@
+#!/usr/bin/make -f
+
+# Launchpad builds without network: use the Go toolchain of the system and keep the cache local.
+export GOTOOLCHAIN := local
+export GOCACHE := $(CURDIR)/.gocache
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	go build -trimpath -o orb ./cmd/orb
+
+override_dh_auto_test:
+
+override_dh_auto_install:
+	install -Dm755 orb debian/orb/usr/bin/orb

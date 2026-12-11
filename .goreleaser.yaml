@@ -1,0 +1,39 @@
+version: 2
+project_name: orb
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: orb
+    main: ./cmd/orb
+    binary: orb
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - freebsd
+      - netbsd
+      - windows
+    goarch:
+      - amd64
+      - arm64
+
+# The file name does NOT contain the version, so the install scripts
+# can always download from releases/latest/download.
+archives:
+  - formats:
+      - tar.gz
+    name_template: "orb_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+
+checksum:
+  name_template: "checksums.txt"
+
+changelog:
+  sort: asc

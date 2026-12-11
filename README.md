@@ -1,1 +1,278 @@
 # Orb
+
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+[![Go 1.27+](https://img.shields.io/badge/go-1.27%2B-00ADD8.svg)](https://go.dev)
+[![Latest release](https://img.shields.io/github/v/release/Hamuz-git/Orb)](https://github.com/Hamuz-git/Orb/releases/latest)
+
+**One command for all your package managers.** Say what you want to do, and Orb
+picks the right manager and runs the right command, with the syntax you already
+know.
+
+> **v1.0** — Arch Linux (`pacman`, `paru`, `yay`, `flatpak`) is tested end to
+> end. Every other backend is written from the official documentation of its
+> manager and is **experimental**: please open an issue with what does not work.
+
+## Why Orb is open source
+
+Orb was built with AI assistance. I believe that code generated with AI should
+be open source: it is derived from the work of all the people who wrote the
+code and the documentation that trained the model, and hiding it would turn
+that shared knowledge into a private asset. Keeping it open means anyone can
+read it, audit it, learn from it, fork it and improve it — and it keeps the
+project honest about what the AI wrote and what I changed.
+
+That is why Orb is released under the **GNU GPL v3**, why the full source and
+the exact release configuration live in this repository, and why every release
+ships the binaries together with a `checksums.txt` file.
+
+## Install
+
+### Quick install
+
+**Linux, macOS, FreeBSD, NetBSD** — downloads the right binary, verifies its
+SHA-256 checksum and installs it in `~/.local/bin` (no `sudo` needed):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Hamuz-git/Orb/main/scripts/install.sh | sh
+```
+
+**Windows** — downloads the right zip, verifies its SHA-256 checksum and
+installs it in `%LOCALAPPDATA%\Orb\bin`, adding that folder to your user `PATH`:
+
+```powershell
+irm https://raw.githubusercontent.com/Hamuz-git/Orb/main/scripts/install.ps1 | iex
+```
+
+Both scripts pick the archive for your operating system and CPU, refuse to
+install anything if the checksum does not match, and never touch system
+folders. If `~/.local/bin` is not in your `PATH`, the script prints a warning
+with the line to add to your shell configuration.
+
+### Direct download
+
+Every release ships one archive per platform. Pick yours:
+
+| System | Architecture | Download |
+|---|---|---|
+| Linux | x86-64 | [orb_linux_amd64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_linux_amd64.tar.gz) |
+| Linux | ARM64 | [orb_linux_arm64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_linux_arm64.tar.gz) |
+| macOS | Intel | [orb_darwin_amd64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_darwin_amd64.tar.gz) |
+| macOS | Apple Silicon (M1–M4) | [orb_darwin_arm64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_darwin_arm64.tar.gz) |
+| FreeBSD | x86-64 | [orb_freebsd_amd64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_freebsd_amd64.tar.gz) |
+| FreeBSD | ARM64 | [orb_freebsd_arm64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_freebsd_arm64.tar.gz) |
+| NetBSD | x86-64 | [orb_netbsd_amd64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_netbsd_amd64.tar.gz) |
+| NetBSD | ARM64 | [orb_netbsd_arm64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_netbsd_arm64.tar.gz) |
+| Windows | x86-64 | [orb_windows_amd64.zip](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_windows_amd64.zip) |
+| Windows | ARM64 | [orb_windows_arm64.zip](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_windows_arm64.zip) |
+
+The checksums of all archives are in
+[checksums.txt](https://github.com/Hamuz-git/Orb/releases/latest/download/checksums.txt).
+Verify the download before running it:
+
+```sh
+# Linux, FreeBSD, NetBSD
+sha256sum orb_linux_amd64.tar.gz
+
+# macOS
+shasum -a 256 orb_darwin_arm64.tar.gz
+```
+
+Then install it by hand:
+
+```sh
+tar -xzf orb_linux_amd64.tar.gz
+mkdir -p ~/.local/bin
+install -m 755 orb ~/.local/bin/orb
+```
+
+On macOS, if the archive came from a browser or AirDrop, remove the quarantine
+flag once:
+
+```sh
+xattr -d com.apple.quarantine ~/.local/bin/orb
+```
+
+On Windows, extract the zip and move `orb.exe` to
+`%LOCALAPPDATA%\Orb\bin`, then add that folder to your `PATH`.
+
+### Homebrew
+
+```sh
+brew install Hamuz-git/tap/orb
+```
+
+The formula is in [packaging/homebrew/orb.rb](packaging/homebrew/orb.rb). It
+installs the release binary for macOS or Linux and recommends `glow` for the
+full-screen help.
+
+Arch (AUR), Ubuntu (PPA) and Fedora (COPR) packaging files are in
+[packaging/](packaging/), but they are not published yet. Until then, use the
+install script or build from source.
+
+### From source
+
+You need **Go 1.27.3 or newer**:
+
+```sh
+git clone https://github.com/Hamuz-git/Orb.git
+cd Orb
+go build -o orb ./cmd/orb
+mkdir -p ~/.local/bin
+install -m 755 orb ~/.local/bin/orb
+```
+
+There are no C dependencies: `CGO_ENABLED=0` builds work everywhere, which is
+also how the release binaries are produced.
+
+### Optional: full-screen help
+
+`orb help` opens in a pager (press `q` to close) when one of these is
+installed: [glow](https://github.com/charmbracelet/glow),
+[mdcat](https://github.com/swsnr/mdcat) or
+[bat](https://github.com/sharkdp/bat). Without them it prints the raw Markdown.
+The style is monochrome and follows the terminal's default colors: bold
+headings with rules under them, boxed tables and a hanging indent for list
+text.
+
+```sh
+brew install glow        # macOS, Linux
+```
+
+When the output is piped (`orb help | less`), Orb always prints the raw
+Markdown.
+
+## Usage
+
+```sh
+orb install vlc        # install (shows a menu if several managers have it)
+orb remove vlc         # remove
+orb removedeps vlc     # remove together with its dependencies
+orb search vlc         # search in all the managers at once
+orb info vlc           # show package details
+orb list               # installed packages, one list, with the manager next to each
+orb update vlc         # update one package
+orb update             # refresh the package list (with a safety warning)
+orb updateall          # update the whole system
+orb run paru -Qi vim   # pass a command straight to a manager
+orb help               # all commands and aliases
+```
+
+Every command has familiar aliases (`add`, `-S`, `uninstall`, `-Syu`,
+`upgrade`...). `orb help` lists them all.
+
+### Commands
+
+| Command | Aliases | What it does |
+|---|---|---|
+| `install` | `add`, `-S`, `in`, `-i` | Install a package |
+| `remove` | `uninstall`, `-R`, `rm`, `del`, `erase` | Remove a package |
+| `removedeps` | `-Rs` | Remove a package together with its dependencies |
+| `update` | `refresh`, `-Sy`, `ref` | With a name: update that package. Without arguments: refresh the package list |
+| `updateall` | `upgrade`, `-Syu`, `dup`, `full-upgrade` | Update the whole system |
+| `search` | `-Ss`, `se` | Search a package in all the managers |
+| `list` | `ls`, `-Q` | List the installed packages, with the manager next to each one |
+| `info` | `show`, `-Si`, `if` | Show the details of a package |
+| `run` | | `orb run <manager> <arguments>`: pass a command straight to a manager |
+| `help` | `-h`, `--help` | Show the help page |
+
+### Options
+
+| Option | What it does |
+|---|---|
+| `--from <manager>` | Use that manager directly, without the menu |
+| `--only <a,b>` | Use only these managers |
+| `--skip <a,b>` | Leave these managers out |
+| `-y`, `--yes` | Skip the confirmation |
+
+## Supported managers
+
+| System | Managers |
+|---|---|
+| Arch Linux | `pacman`, `paru`, `yay`, `flatpak` |
+| Debian, Ubuntu | `apt`, `mist`, `flatpak`, `snap` |
+| Fedora | `dnf`, `copr`, `flatpak` |
+| macOS | `brew`, `port`, `mas` (updates only) |
+| openSUSE | `zypper`, `opi`, `flatpak`, `snap` |
+| Void Linux | `xbps` |
+| Alpine Linux | `apk` |
+| Gentoo | `emerge` |
+| FreeBSD | `pkg` |
+| NetBSD | `pkgin` |
+| Windows | `winget`, `choco` |
+
+An action that a manager does not have (for example `removedeps` with
+`flatpak`) is reported clearly, instead of inventing something.
+
+## How Orb works
+
+1. It detects which managers are installed.
+2. It asks all of them at the same time, with a time limit: a manager that does
+   not answer is marked as "no answer" and does not block the others.
+3. It shows a menu with the manager, the version and the origin. With one
+   choice only, the menu is skipped. For `remove` and `update` the menu shows
+   where the package is already installed.
+4. It asks for confirmation, then runs the right command. It passes the option
+   that avoids asking again, so you never answer yes twice.
+
+When a helper is installed, the manager it works on top of is skipped, because
+the helper already does its work: `paru` or `yay` cover `pacman`, `mist` covers
+`apt`. When both `paru` and `yay` are installed, only `paru` is used.
+
+## updateall
+
+Updates all the detected managers, one after the other: system managers first,
+then helpers, then user-level managers. One confirmation at the start, and the
+`sudo` password only once. If a system manager fails, the helpers are skipped
+(the system libraries they build against may be inconsistent). If a helper or
+a user-level manager fails, the others go on. At the end Orb prints a summary
+with the outcome of every manager.
+
+## sudo
+
+Orb adds `sudo` only where it is needed, and only for the commands that change
+the system: before `pacman`, `apt`, `dnf`, `zypper`... and never before `paru`,
+`yay`, `brew` or `flatpak`. Reading commands (`info`, `list`, `search`) never
+use it.
+
+## Scripts, cron and pipes
+
+When nobody can press a key, Orb never opens a menu or asks a question. It uses
+the only available manager, or exits with a message that lists the choices and
+points to `--from` and `-y`.
+
+## Adding a manager
+
+See [docs/adding-a-backend.md](docs/adding-a-backend.md). A backend is a small
+table of commands plus a parser for the search and info output; nothing else in
+Orb needs to change.
+
+## Building a release
+
+Releases are built with [GoReleaser](https://goreleaser.com) from
+[.goreleaser.yaml](.goreleaser.yaml). The GitHub Actions workflow in
+[.github/workflows/release.yml](.github/workflows/release.yml) runs on every
+tag that starts with `v` and publishes the archives and `checksums.txt`:
+
+```sh
+git tag -a v1.0 -m "Orb v1.0"
+git push origin v1.0
+```
+
+To build the same archives locally:
+
+```sh
+goreleaser release --clean --snapshot
+```
+
+Or cross-compile a single target by hand:
+
+```sh
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o orb ./cmd/orb
+```
+
+## License
+
+Orb is free software, released under the
+[GNU General Public License v3.0](LICENSE). You can use it, study it, share it
+and modify it; if you distribute a modified version, it must stay under the
+same license.

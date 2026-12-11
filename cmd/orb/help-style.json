@@ -1,0 +1,94 @@
+{
+  "document": {
+    "block_prefix": "\n",
+    "block_suffix": "\n",
+    "margin": {{margin}}
+  },
+  "block_quote": {
+    "indent": 1,
+    "indent_token": "│ "
+  },
+  "paragraph": {},
+  "list": {
+    "level_indent": 2
+  },
+  "heading": {
+    "block_suffix": "\n",
+    "bold": true
+  },
+  "h1": {
+    "bold": true,
+    "block_prefix": "\n",
+    "block_suffix": "\n{{rule}}\n"
+  },
+  "h2": {
+    "bold": true,
+    "block_prefix": "\n",
+    "block_suffix": "\n{{rule}}\n"
+  },
+  "h3": {
+    "prefix": "",
+    "bold": true
+  },
+  "h4": {
+    "prefix": "",
+    "bold": true
+  },
+  "h5": {
+    "prefix": "",
+    "bold": true
+  },
+  "h6": {
+    "prefix": "",
+    "bold": false,
+    "faint": true
+  },
+  "text": {},
+  "strikethrough": {
+    "crossed_out": true
+  },
+  "emph": {
+    "italic": true
+  },
+  "strong": {
+    "bold": true
+  },
+  "hr": {
+    "format": "\n--------\n"
+  },
+  "item": {
+    "block_prefix": "• "
+  },
+  "enumeration": {
+    "block_prefix": ". "
+  },
+  "task": {
+    "ticked": "[✓] ",
+    "unticked": "[ ] "
+  },
+  "link": {
+    "underline": true
+  },
+  "link_text": {
+    "underline": true
+  },
+  "image": {
+    "underline": true
+  },
+  "image_text": {
+    "faint": true,
+    "format": "Image: {{.text}} →"
+  },
+  "code": {},
+  "code_block": {
+    "margin": 2
+  },
+  "table": {},
+  "definition_list": {},
+  "definition_term": {},
+  "definition_description": {
+    "block_prefix": "\n🠶 "
+  },
+  "html_block": {},
+  "html_span": {}
+}

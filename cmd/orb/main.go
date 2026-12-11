@@ -1,89 +1,80 @@
 package main
 
 import (
+	_ "embed"
 	"fmt"
 	"os"
-	"os/exec"
 	"slices"
+	"strings"
 )
 
-// Gestori che Orb conosce, nell'ordine in cui vengono usati:
-// prima quelli di sistema, poi gli helper AUR, poi quelli a livello utente.
-var knownManagers = []string{"pacman", "paru", "yay", "flatpak"}
+//go:embed help.md
+var helpText string
 
-// Ogni nome o alias che l'utente può scrivere, con il comando di Orb a cui corrisponde.
+// aliases maps every name the user can type to the Orb command it stands for.
+// The extra aliases always work, even when the managers they come from are not installed.
 var aliases = map[string]string{
 	"install":      "install",
 	"add":          "install",
 	"-S":           "install",
-	"in":           "install",
-	"-i":           "install",
+	"in":           "install", // zypper
+	"-i":           "install", // xbps
 	"remove":       "remove",
 	"uninstall":    "remove",
 	"-R":           "remove",
-	"rm":           "remove",
-	"del":          "remove",
-	"erase":        "remove",
+	"rm":           "remove", // zypper
+	"del":          "remove", // apk
+	"erase":        "remove", // dnf
 	"removedeps":   "removedeps",
 	"-Rs":          "removedeps",
 	"update":       "update",
 	"refresh":      "update",
 	"-Sy":          "update",
-	"ref":          "update",
+	"ref":          "update", // zypper
 	"updateall":    "updateall",
 	"upgrade":      "updateall",
 	"-Syu":         "updateall",
-	"-Suy":         "updateall", // accettato in silenzio, non compare nell'aiuto
-	"dup":          "updateall",
-	"full-upgrade": "updateall",
+	"-Suy":         "updateall", // accepted silently, it is not shown in the help
+	"dup":          "updateall", // zypper
+	"full-upgrade": "updateall", // apt
 	"search":       "search",
-	"-Ss":          "search",
-	"se":           "search",
+	"-Ss":          "search", // pacman
+	"se":           "search", // zypper
 	"list":         "list",
-	"ls":           "list",
-	"-Q":           "list",
+	"ls":           "list", // flatpak, winget
+	"-Q":           "list", // pacman
 	"info":         "info",
-	"show":         "info",
-	"-Si":          "info",
-	"if":           "info",
+	"show":         "info", // apt
+	"-Si":          "info", // pacman
+	"if":           "info", // zypper
 	"help":         "help",
 	"-h":           "help",
 	"--help":       "help",
 }
 
-const helpText = `Orb - un solo comando per tutti i gestori di pacchetti
-
-Uso: orb <comando> [pacchetto] [opzioni]
-
-Comandi (nome e alias):
-  install      add, -S, in, -i                  Installa un pacchetto
-  remove       uninstall, -R, rm, del, erase    Rimuove un pacchetto
-  removedeps   -Rs                              Rimuove un pacchetto con le sue dipendenze
-  update       refresh, -Sy, ref                Con un nome aggiorna quel pacchetto,
-                                                senza argomenti aggiorna l'elenco dei pacchetti
-  updateall    upgrade, -Syu, dup, full-upgrade Aggiorna tutto il sistema
-  search       -Ss, se                          Cerca un pacchetto su tutti i gestori
-  list         ls, -Q                           Elenca i pacchetti installati
-  info         show, -Si, if                    Mostra i dettagli di un pacchetto
-  run          run <gestore> <argomenti>        Passa un comando così com'è a un gestore
-
-Opzioni:
-  --from <gestore>   Usa direttamente quel gestore, senza menu
-  -y, --yes          Salta la conferma
-`
-
 type options struct {
-	command string
-	name    string
-	from    string
-	yes     bool
+	command string   // the word the user typed, before resolving aliases
+	name    string   // the package name
+	from    string   // --from
+	only    []string // --only
+	skip    []string // --skip
+	yes     bool     // -y
+}
+
+// allows tells whether --only and --skip let a manager through.
+func (o options) allows(name string) bool {
+	if len(o.only) > 0 && !slices.Contains(o.only, name) {
+		return false
+	}
+	return !slices.Contains(o.skip, name)
 }
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Print(helpText)
+		printHelp()
 		return
 	}
+	// "run" passes everything after it untouched, so it is handled before reading the options.
 	if os.Args[1] == "run" {
 		runPassthrough(os.Args[2:])
 		return
@@ -91,121 +82,129 @@ func main() {
 
 	opts := parseArgs(os.Args[1:])
 	if opts.command == "" {
-		fmt.Print(helpText)
+		printHelp()
 		return
 	}
 	command, known := aliases[opts.command]
 	if !known {
-		fmt.Println("Comando sconosciuto:", opts.command)
-		fmt.Println("Scrivi 'orb help' per vedere i comandi.")
+		unknownCommand(opts.command)
 		return
 	}
 	if command == "help" {
-		fmt.Print(helpText)
+		printHelp()
 		return
 	}
+	checkManagerNames(opts)
 
-	installed := findPkgManagers()
+	installed := detectInstalled()
 	if len(installed) == 0 {
-		fmt.Println("Nessun gestore di pacchetti supportato trovato")
-		return
+		fail("No supported package manager found (looked for: %s)", strings.Join(localManagerNames(), ", "))
 	}
 
 	switch command {
 	case "install", "remove", "removedeps":
-		if opts.name == "" {
-			fmt.Println("Specifica il nome del pacchetto")
+		needName(opts)
+		b, target, ok := resolve(installed, opts, command)
+		if !ok {
+			os.Exit(1)
+		}
+		if !confirm("Continue?", opts.yes) {
 			return
 		}
-		manager := chooseManager(installed, opts.from)
-		if manager == "" {
-			fmt.Println("Nessun gestore scelto")
-			return
-		}
-		if !confirm("Vuoi continuare?", opts.yes) {
-			return
-		}
-		report(runAction(manager, command, opts.name))
+		finish(runAction(b, command, target))
 
 	case "update":
 		if opts.name != "" {
-			manager := chooseManager(installed, opts.from)
-			if manager == "" {
-				fmt.Println("Nessun gestore scelto")
+			// "-Sy <package>" refreshes the list and then updates one package: a recipe for partial upgrades.
+			if opts.command == "-Sy" {
+				warnPartialUpgrade()
+				if confirm("Update the whole system instead?", opts.yes) {
+					updateAll(installed, opts)
+					return
+				}
+			}
+			b, target, ok := resolve(installed, opts, "update")
+			if !ok {
+				os.Exit(1)
+			}
+			if !confirm("Continue?", opts.yes) {
 				return
 			}
-			if !confirm("Vuoi continuare?", opts.yes) {
-				return
-			}
-			report(runAction(manager, "update", opts.name))
+			finish(runAction(b, "update", target))
 			return
 		}
-		// Senza nome: aggiornare solo l'elenco può causare aggiornamenti parziali.
-		if !interactive() && !opts.yes {
-			fmt.Println("Terminale non interattivo: usa -y per confermare")
+		// Without a name: warn, and offer the safe choice (update everything) first.
+		warnPartialUpgrade()
+		if confirm("Update the whole system instead?", opts.yes) {
+			updateAll(installed, opts)
 			return
 		}
-		fmt.Println("Aggiornare solo l'elenco dei pacchetti può causare aggiornamenti parziali e rompere dei pacchetti.")
-		if confirm("Aggiornare invece tutto il sistema?", opts.yes) {
-			updateAll(installed)
-			return
-		}
-		for _, manager := range visible(installed) {
-			fmt.Println("==", manager, "==")
-			report(runAction(manager, "refresh", ""))
-		}
+		refreshLists(installed, opts)
 
 	case "updateall":
-		if !confirm("Vuoi aggiornare tutto il sistema?", opts.yes) {
-			return
-		}
-		updateAll(installed)
+		updateAll(installed, opts)
 
 	case "search":
-		if opts.name == "" {
-			fmt.Println("Specifica il nome del pacchetto")
-			return
-		}
-		for _, manager := range selectedManagers(installed, opts.from) {
-			search(manager, opts.name)
-		}
+		needName(opts)
+		searchAll(selected(installed, opts, "search"), opts.name)
 
 	case "info":
-		if opts.name == "" {
-			fmt.Println("Specifica il nome del pacchetto")
-			return
+		needName(opts)
+		b, target, ok := resolve(installed, opts, "info")
+		if !ok {
+			os.Exit(1)
 		}
-		manager := chooseManager(installed, opts.from)
-		if manager == "" {
-			fmt.Println("Nessun gestore scelto")
-			return
-		}
-		report(runAction(manager, "info", opts.name))
+		finish(runAction(b, "info", target))
 
 	case "list":
-		for _, manager := range selectedManagers(installed, opts.from) {
-			fmt.Println("==", manager, "==")
-			report(runAction(manager, "list", ""))
-		}
+		listAll(selected(installed, opts, "list"))
 	}
 }
 
-// parseArgs separa le opzioni (-y, --from) dalle parole del comando.
+func printHelp() {
+	if renderMarkdown(helpText) {
+		return
+	}
+	fmt.Print(helpText)
+}
+
+func needName(opts options) {
+	if opts.name == "" {
+		fail("Specify a package name")
+	}
+}
+
+// finish exits with an error message when a command failed.
+func finish(err error) {
+	if err != nil {
+		fail("Error: %v", err)
+	}
+}
+
+// ---------- reading the command line ----------
+
+// parseArgs separates the options from the words of the command.
 func parseArgs(args []string) options {
 	var opts options
 	var words []string
 	for i := 0; i < len(args); i++ {
-		switch args[i] {
-		case "-y", "--yes":
+		if args[i] == "-y" || args[i] == "--yes" {
 			opts.yes = true
-		case "--from":
-			if i+1 < len(args) {
-				i++
-				opts.from = args[i]
-			}
-		default:
-			words = append(words, args[i])
+			continue
 		}
+		if value, ok := flagValue(args, &i, "--from"); ok {
+			opts.from = value
+			continue
+		}
+		if value, ok := flagValue(args, &i, "--only"); ok {
+			opts.only = splitList(value)
+			continue
+		}
+		if value, ok := flagValue(args, &i, "--skip"); ok {
+			opts.skip = splitList(value)
+			continue
+		}
+		words = append(words, args[i])
 	}
 	if len(words) > 0 {
 		opts.command = words[0]
@@ -216,254 +215,105 @@ func parseArgs(args []string) options {
 	return opts
 }
 
-// interactive dice se c'è una persona che può premere un tasto.
-func interactive() bool {
-	info, err := os.Stdin.Stat()
-	if err != nil {
-		return false
-	}
-	return info.Mode()&os.ModeCharDevice != 0
-}
-
-// confirm fa la domanda [S/n]: Invio, s e S valgono sì.
-func confirm(question string, yes bool) bool {
-	if yes {
-		return true
-	}
-	if !interactive() {
-		fmt.Println("Terminale non interattivo: usa -y per confermare")
-		return false
-	}
-	var answer string
-	fmt.Print(question + " [S/n] ")
-	fmt.Scanln(&answer)
-	return answer == "s" || answer == "S" || answer == ""
-}
-
-func report(err error) {
-	if err != nil {
-		fmt.Println("errore:", err)
-	}
-}
-
-// ---------- rilevamento dei gestori ----------
-
-func detect(name string) bool {
-	_, err := exec.LookPath(name)
-	return err == nil
-}
-
-func findPkgManagers() []string {
-	var installed []string
-	for _, manager := range knownManagers {
-		if detect(manager) {
-			installed = append(installed, manager)
+// flagValue reads "--flag value" or "--flag=value". It moves i when it uses the next word.
+func flagValue(args []string, i *int, flag string) (string, bool) {
+	if args[*i] == flag {
+		if *i+1 >= len(args) {
+			fail("%s needs a value", flag)
 		}
+		*i++
+		return args[*i], true
 	}
-	return installed
+	if strings.HasPrefix(args[*i], flag+"=") {
+		return strings.TrimPrefix(args[*i], flag+"="), true
+	}
+	return "", false
 }
 
-// aurHelper restituisce l'helper AUR da usare: paru se c'è (è più veloce), altrimenti yay.
-func aurHelper(installed []string) string {
-	if slices.Contains(installed, "paru") {
-		return "paru"
-	}
-	if slices.Contains(installed, "yay") {
-		return "yay"
-	}
-	return ""
-}
-
-// skipReason dice perché un gestore va saltato (vuoto se non va saltato).
-func skipReason(manager string, installed []string) string {
-	helper := aurHelper(installed)
-	if manager == "pacman" && helper != "" {
-		return "coperto da " + helper
-	}
-	if manager == "yay" && slices.Contains(installed, "paru") {
-		return "coperto da paru"
-	}
-	return ""
-}
-
-// visible restituisce i gestori da usare, senza quelli coperti da un altro.
-func visible(installed []string) []string {
+func splitList(value string) []string {
 	var result []string
-	for _, manager := range installed {
-		if skipReason(manager, installed) == "" {
-			result = append(result, manager)
+	for _, item := range strings.Split(value, ",") {
+		item = strings.TrimSpace(item)
+		if item != "" {
+			result = append(result, item)
 		}
 	}
 	return result
 }
 
-// selectedManagers tiene conto di --from.
-func selectedManagers(installed []string, from string) []string {
-	if from == "" {
-		return visible(installed)
+// checkManagerNames refuses names of managers that Orb does not know.
+func checkManagerNames(opts options) {
+	var all []string
+	if opts.from != "" {
+		all = append(all, opts.from)
 	}
-	if !slices.Contains(installed, from) {
-		fmt.Println("Gestore non disponibile:", from)
-		return nil
-	}
-	return []string{from}
-}
-
-// chooseManager restituisce il gestore scelto, o "" se non ce n'è nessuno.
-func chooseManager(installed []string, from string) string {
-	choices := selectedManagers(installed, from)
-	if len(choices) == 0 {
-		return ""
-	}
-	if len(choices) == 1 {
-		return choices[0]
-	}
-	if !interactive() {
-		fmt.Println("Più gestori disponibili:", choices)
-		fmt.Println("Usa --from <gestore> per sceglierne uno.")
-		return ""
-	}
-	for i, manager := range choices {
-		fmt.Println(i+1, manager)
-	}
-	var choice int
-	fmt.Print("Scegli: ")
-	fmt.Scanln(&choice)
-	if choice < 1 || choice > len(choices) {
-		return ""
-	}
-	return choices[choice-1]
-}
-
-// ---------- costruzione ed esecuzione dei comandi ----------
-
-// flagsFor restituisce le opzioni di un gestore per un'azione (nil se non la supporta).
-func flagsFor(manager, action string) []string {
-	if manager == "flatpak" {
-		switch action {
-		case "install":
-			return []string{"install", "-y"}
-		case "remove":
-			return []string{"uninstall", "-y"}
-		case "info":
-			return []string{"info"}
-		case "list":
-			return []string{"list"}
-		case "update", "updateall":
-			return []string{"update", "-y"}
-		case "refresh":
-			return []string{"update", "--appstream"}
-		default:
-			return nil
+	all = append(all, opts.only...)
+	all = append(all, opts.skip...)
+	known := managerNames()
+	for _, name := range all {
+		if !slices.Contains(known, name) {
+			fail("Unknown manager: %s (supported: %s)", name, strings.Join(known, ", "))
 		}
 	}
-	switch action {
-	case "install", "update":
-		return []string{"-S", "--noconfirm"}
-	case "remove":
-		return []string{"-R", "--noconfirm"}
-	case "removedeps":
-		return []string{"-Rs", "--noconfirm"}
-	case "info":
-		return []string{"-Si"}
-	case "list":
-		return []string{"-Q"}
-	case "updateall":
-		return []string{"-Syu", "--noconfirm"}
-	case "refresh":
-		return []string{"-Sy"}
-	default:
-		return nil
-	}
 }
 
-// buildCmd costruisce il comando completo: gestore, opzioni, nome e sudo (solo per pacman).
-func buildCmd(manager, action, name string) []string {
-	cmd := append([]string{manager}, flagsFor(manager, action)...)
-	if name != "" {
-		cmd = append(cmd, name)
-	}
-	if manager == "pacman" {
-		cmd = append([]string{"sudo"}, cmd...)
-	}
-	return cmd
-}
+// ---------- unknown commands ----------
 
-// excmd esegue un programma mostrando l'output a schermo e lasciando rispondere alle domande.
-func excmd(program string, args []string) error {
-	cmd := exec.Command(program, args...)
-	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	return cmd.Run()
-}
+// unknownCommand reports a command that does not exist and suggests the most similar one.
+func unknownCommand(word string) {
+	fmt.Fprintf(os.Stderr, "Unknown command: %s\n", word)
 
-func runAction(manager, action, name string) error {
-	if flagsFor(manager, action) == nil {
-		return fmt.Errorf("%s non supporta questa azione", manager)
+	keys := make([]string, 0, len(aliases))
+	for key := range aliases {
+		keys = append(keys, key)
 	}
-	cmd := buildCmd(manager, action, name)
-	return excmd(cmd[0], cmd[1:])
-}
+	slices.Sort(keys)
 
-// runPassthrough passa un comando così com'è a un gestore, aggiungendo sudo solo per pacman.
-func runPassthrough(args []string) {
-	if len(args) == 0 {
-		fmt.Println("Uso: orb run <gestore> <argomenti>")
-		return
-	}
-	cmd := args
-	if args[0] == "pacman" {
-		cmd = append([]string{"sudo"}, args...)
-	}
-	report(excmd(cmd[0], cmd[1:]))
-}
-
-// ---------- comandi più lunghi ----------
-
-func search(manager, name string) {
-	fmt.Println("==", manager, "==")
-	flag := "-Ss"
-	if manager == "flatpak" {
-		flag = "search"
-	}
-	out, err := exec.Command(manager, flag, name).Output()
-	if err != nil {
-		if exitErr, ok := err.(*exec.ExitError); ok && exitErr.ExitCode() == 1 {
-			fmt.Println("nessun risultato")
-			return
-		}
-		fmt.Println("errore:", err)
-		return
-	}
-	fmt.Println(string(out))
-}
-
-func updateAll(installed []string) {
-	// Con pacman senza helper serve sudo: la password si chiede una volta, all'inizio.
-	if slices.Contains(installed, "pacman") && aurHelper(installed) == "" {
-		excmd("sudo", []string{"-v"})
-	}
-
-	var summary []string
-	for _, manager := range installed {
-		if reason := skipReason(manager, installed); reason != "" {
-			summary = append(summary, manager+": "+reason)
+	best, bestDistance := "", 3
+	for _, key := range keys {
+		if strings.HasPrefix(key, "-") {
 			continue
 		}
-		fmt.Println("==", manager, "==")
-		err := runAction(manager, "updateall", "")
-		if err != nil {
-			fmt.Println("errore:", err)
-			summary = append(summary, manager+": fallito")
-		} else {
-			summary = append(summary, manager+": ok")
+		if d := distance(word, key); d < bestDistance {
+			best, bestDistance = key, d
 		}
 	}
-
-	fmt.Println()
-	fmt.Println("Riepilogo:")
-	for _, line := range summary {
-		fmt.Println(" ", line)
+	if best != "" {
+		fmt.Fprintf(os.Stderr, "Did you mean %q?\n", best)
 	}
+	fmt.Fprintln(os.Stderr, "Run 'orb help' to see all the commands.")
+	os.Exit(1)
+}
+
+// distance is the Levenshtein distance: how many single-letter edits turn a into b.
+func distance(a, b string) int {
+	ra, rb := []rune(a), []rune(b)
+	previous := make([]int, len(rb)+1)
+	for j := range previous {
+		previous[j] = j
+	}
+	for i := 1; i <= len(ra); i++ {
+		current := make([]int, len(rb)+1)
+		current[0] = i
+		for j := 1; j <= len(rb); j++ {
+			cost := 1
+			if ra[i-1] == rb[j-1] {
+				cost = 0
+			}
+			current[j] = smallest(previous[j]+1, current[j-1]+1, previous[j-1]+cost)
+		}
+		previous = current
+	}
+	return previous[len(rb)]
+}
+
+func smallest(a, b, c int) int {
+	result := a
+	if b < result {
+		result = b
+	}
+	if c < result {
+		result = c
+	}
+	return result
 }

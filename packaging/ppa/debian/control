@@ -1,0 +1,17 @@
+Source: orb
+Section: utils
+Priority: optional
+Maintainer: Hamuz <put your email here>
+Build-Depends: debhelper-compat (= 13), golang-go
+Standards-Version: 4.6.2
+Homepage: https://github.com/Hamuz-git/Orb
+Rules-Requires-Root: no
+
+Package: orb
+Architecture: any
+Depends: ${misc:Depends}
+Recommends: glow
+Description: One command for all your package managers
+ Orb unifies the commands of many package managers under one command line
+ interface. Say what you want to do, and Orb picks the right manager and
+ builds the right command, with familiar syntax and smarter behavior.

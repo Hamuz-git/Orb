@@ -1,0 +1,4 @@
+# binary created by "go build" in the project folder
+/orb
+# folder created by GoReleaser
+dist/
