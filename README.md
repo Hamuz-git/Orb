@@ -101,9 +101,11 @@ On Windows, extract the zip and move `orb.exe` to
 brew install Hamuz-git/tap/orb
 ```
 
-The formula is in [packaging/homebrew/orb.rb](packaging/homebrew/orb.rb). It
-installs the release binary for macOS or Linux and recommends `glow` for the
-full-screen help.
+The formula is published in
+[Hamuz-git/homebrew-tap](https://github.com/Hamuz-git/homebrew-tap) and mirrored
+in [packaging/homebrew/orb.rb](packaging/homebrew/orb.rb). It installs the
+release binary for macOS or Linux and recommends `glow` for the full-screen
+help.
 
 Arch (AUR), Ubuntu (PPA) and Fedora (COPR) packaging files are in
 [packaging/](packaging/), but they are not published yet. Until then, use the
