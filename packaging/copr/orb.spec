@@ -1,14 +1,19 @@
+# Orb is a static Go binary. This spec does not compile anything: it repackages
+# the release binary, so COPR does not need a Go toolchain as new as go.mod.
+# (go.mod asks for Go 1.27, while every current Fedora ships an older one.)
+
 %global debug_package %{nil}
 
 Name:           orb
-Version:        1.0.0
+Version:        1.0
 Release:        1%{?dist}
 Summary:        One command for all your package managers
 License:        GPL-3.0-only
 URL:            https://github.com/Hamuz-git/Orb
-Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
+Source0:        %{url}/releases/download/v%{version}/orb_linux_amd64.tar.gz
+Source1:        %{url}/releases/download/v%{version}/orb_linux_arm64.tar.gz
 
-BuildRequires:  golang
+ExclusiveArch:  x86_64 aarch64
 Recommends:     glow
 
 %description
@@ -17,14 +22,20 @@ interface. Say what you want to do, and Orb picks the right manager and
 builds the right command, with familiar syntax and smarter behavior.
 
 %prep
-%autosetup -n Orb-%{version}
+%setup -q -c -T
+%ifarch aarch64
+tar -xzf %{SOURCE1}
+%else
+tar -xzf %{SOURCE0}
+%endif
 
 %build
-export GOTOOLCHAIN=local
-go build -trimpath -o orb ./cmd/orb
+# nothing to build: Orb is a statically linked Go binary
 
 %install
 install -Dm755 orb %{buildroot}%{_bindir}/orb
+install -Dm644 LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE
+install -Dm644 README.md %{buildroot}%{_docdir}/%{name}/README.md
 
 %files
 %license LICENSE
@@ -32,5 +43,5 @@ install -Dm755 orb %{buildroot}%{_bindir}/orb
 %{_bindir}/orb
 
 %changelog
-* Tue Dec 08 2026 Hamuz <put your email here> - 1.0.0-1
-- Initial package
+* Sat Dec 12 2026 Hamuz-git <167613349+Hamuz-git@users.noreply.github.com> - 1.0-1
+- Initial package, repackaged from the v1.0 release binaries

@@ -1,6 +1,7 @@
-# Maintainer: Hamuz <put your email here>
+# Maintainer: Hamuz-git <167613349+Hamuz-git@users.noreply.github.com>
+
 pkgname=orb-bin
-pkgver=1.0.0
+pkgver=1.0
 pkgrel=1
 pkgdesc="One command for all your package managers"
 arch=('x86_64' 'aarch64')
@@ -8,13 +9,20 @@ url="https://github.com/Hamuz-git/Orb"
 license=('GPL-3.0-only')
 provides=('orb')
 conflicts=('orb')
-optdepends=('glow: render orb help as Markdown' 'less: full-screen pager for orb help')
-source_x86_64=("$pkgname-$pkgver-x86_64.tar.gz::$url/releases/download/v$pkgver/orb_linux_amd64.tar.gz")
-source_aarch64=("$pkgname-$pkgver-aarch64.tar.gz::$url/releases/download/v$pkgver/orb_linux_arm64.tar.gz")
-# Replace SKIP with the real checksums: run "updpkgsums" in the folder of this file
-sha256sums_x86_64=('SKIP')
-sha256sums_aarch64=('SKIP')
+optdepends=(
+  'glow: render orb help as Markdown'
+  'bat: alternative Markdown renderer for orb help'
+  'less: pager for orb help'
+)
+# Prebuilt binary: nothing to strip, and no empty -debug package to publish.
+options=('!strip' '!debug')
+source_x86_64=("orb-$pkgver-amd64.tar.gz::$url/releases/download/v$pkgver/orb_linux_amd64.tar.gz")
+source_aarch64=("orb-$pkgver-aarch64.tar.gz::$url/releases/download/v$pkgver/orb_linux_arm64.tar.gz")
+sha256sums_x86_64=('a531f33569974149b14caee701802c77bc17ff5e61b91b742b588809e08e8913')
+sha256sums_aarch64=('0d8c8faa3b518bb92558032133f7e69f0792afebcd02856c96450de339801a38')
 
 package() {
   install -Dm755 orb "$pkgdir/usr/bin/orb"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
 }

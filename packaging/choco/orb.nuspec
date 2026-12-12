@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Chocolatey package for Orb.
+
+  The versions inside the install script must be updated for every release:
+  version, the two URLs (they point at the v<version> tag) and the two SHA-256
+  checksums from the release's checksums.txt.
+
+  Pack and push:
+    choco pack
+    choco push orb.1.0.nupkg --source https://push.chocolatey.org/ --api-key <key>
+-->
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>orb</id>
+    <version>1.0</version>
+    <title>Orb</title>
+    <authors>Hamuz-git</authors>
+    <owners>Hamuz-git</owners>
+    <projectUrl>https://github.com/Hamuz-git/Orb</projectUrl>
+    <projectSourceUrl>https://github.com/Hamuz-git/Orb</projectSourceUrl>
+    <packageSourceUrl>https://github.com/Hamuz-git/Orb/tree/main/packaging/choco</packageSourceUrl>
+    <docsUrl>https://github.com/Hamuz-git/Orb#readme</docsUrl>
+    <bugTrackerUrl>https://github.com/Hamuz-git/Orb/issues</bugTrackerUrl>
+    <licenseUrl>https://github.com/Hamuz-git/Orb/blob/main/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>true</requireLicenseAcceptance>
+    <summary>One command for all your package managers</summary>
+    <description>Orb detects and drives winget, choco, apt, pacman, dnf, zypper, apk, flatpak, snap, brew and more from a single interface: say what you want to do and Orb runs the right manager behind it, with the syntax you already know.</description>
+    <tags>package-manager package-management cli winget choco apt pacman dnf brew</tags>
+    <releaseNotes>https://github.com/Hamuz-git/Orb/releases/tag/v1.0</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

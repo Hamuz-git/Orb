@@ -1,45 +1,200 @@
 # Publishing Orb
 
-Every channel installs the binaries that GoReleaser puts in the GitHub release, or builds from the source tag.
-First publish the release (`git tag v1.0.0 && git push origin v1.0.0`), then the channels.
+Orb is distributed from one place: the GitHub release of a tag. Every channel
+below either serves those files or repackages them.
+
+| Channel | State | Who publishes |
+|---|---|---|
+| `deb`, `rpm`, `apk`, `pacman` packages | **live** in every release | nothing to do (GoReleaser) |
+| Homebrew tap | **live** | update the formula (see below) |
+| Scoop bucket | **live** | update the manifest (see below) |
+| winget | manifest ready, pull request to `microsoft/winget-pkgs` | merged by the winget team |
+| AUR (`orb-bin`) | files ready in `aur/` | you: account + SSH key, then `git push` |
+| COPR (Fedora) | spec ready in `copr/` | you: Fedora account + token |
+| PPA (Ubuntu) | files ready in `ppa/` | you: Launchpad + GPG key |
+| Chocolatey | files ready in `choco/` | you: account + API key, then moderation |
 
 Everything here needs the repository to be **public**.
 
-## AUR (Arch): `orb-bin`
+## Automatic: native Linux packages
 
-1. Create an account on aur.archlinux.org and add your SSH key.
-2. Clone the empty package: `git clone ssh://aur@aur.archlinux.org/orb-bin.git`
-3. Copy `aur/PKGBUILD` in it. Fix the email.
-4. Compute the checksums: `updpkgsums`
-5. Test: `makepkg -si`
-6. Create `.SRCINFO`: `makepkg --printsrcinfo > .SRCINFO`
-7. `git add PKGBUILD .SRCINFO && git commit -m "orb-bin 1.0.0" && git push`
+`.goreleaser.yaml` has an `nfpms:` block, so every release contains:
 
-## PPA (Ubuntu)
+```
+orb_{amd64,arm64}.deb             Debian, Ubuntu, Mint
+orb_{amd64,arm64}.rpm             Fedora, RHEL, openSUSE
+orb_{amd64,arm64}.apk             Alpine
+orb_{amd64,arm64}.pkg.tar.zst     Arch Linux
+```
 
-1. Create a Launchpad account, a PGP key and a PPA.
-2. Copy the `ppa/debian` folder into the root of the repository (so you have `debian/` next to `cmd/`).
-3. Fix the email in `debian/control`, `debian/changelog` and `debian/copyright`.
-4. The `golang-go` of the Ubuntu series you target must be at least as new as the `go` line of `go.mod`. If it is not, lower that line or build with a newer Go package.
-5. Build and sign the source package: `debuild -S -sa`
-6. Upload it: `dput ppa:<your-launchpad-user>/orb ../orb_1.0.0_source.changes`
+They install `/usr/bin/orb`, `/usr/share/doc/orb/{README.md,LICENSE}` and
+recommend `glow`. The names do not contain the version, so
+`releases/latest/download/orb_amd64.deb` always points at the newest one.
 
-## COPR (Fedora)
+They are **not PGP-signed**. On Fedora 41 and newer `rpm` requires a signature,
+so users there need `sudo rpm -i --nosignature --nodeps orb_amd64.rpm` until the
+COPR package exists.
 
-1. Create a project on copr.fedorainfracloud.org (chroots: the Fedora versions you want).
-2. Fix the email in `copr/orb.spec`.
-3. Add a package built from the spec: either upload it or use the "SCM" source pointing at the repository.
-4. Users install it with `sudo dnf copr enable <your-copr-user>/orb && sudo dnf install orb`.
+To check a release before publishing it:
+
+```sh
+goreleaser release --clean --snapshot   # writes everything to dist/
+```
 
 ## Homebrew tap
 
-1. Create a public repository named `homebrew-tap` in your GitHub account.
-2. Put `homebrew/orb.rb` in it, in a folder named `Formula`.
-3. Replace each `REPLACE_WITH_THE_SHA256_OF_THIS_FILE` with the real checksum: it is in the `checksums.txt` of the release.
-4. Users install it with `brew install Hamuz-git/tap/orb`.
+Live at [Hamuz-git/homebrew-tap](https://github.com/Hamuz-git/homebrew-tap) and
+mirrored in `homebrew/orb.rb`. For a new version, update `version` and the four
+`sha256` values, which come from the release `checksums.txt`:
 
-## Other systems
+```
+orb_darwin_amd64.tar.gz   Intel macOS
+orb_darwin_arm64.tar.gz   Apple Silicon
+orb_linux_amd64.tar.gz    Linux x86-64
+orb_linux_arm64.tar.gz    Linux ARM64
+```
 
-For Void, Alpine, Gentoo, FreeBSD, NetBSD and Windows there is no package yet: users install the binary with
-`scripts/install.sh` or `scripts/install.ps1`, or download it from the release. Packages for those systems
-(a winget manifest, a Chocolatey package, an APKBUILD, an ebuild...) are still to be decided.
+```sh
+brew install Hamuz-git/tap/orb
+```
+
+## Scoop bucket
+
+Live at [Hamuz-git/scoop-bucket](https://github.com/Hamuz-git/scoop-bucket) and
+mirrored in `scoop/orb.json`. For a new version, update `version`, both `url`s
+(`v$version` inside them) and both `hash` values from `checksums.txt`.
+
+```powershell
+scoop bucket add hamuz https://github.com/Hamuz-git/scoop-bucket
+scoop install orb
+```
+
+## winget
+
+Manifests are in `winget/` (schema 1.10.0, portable zip installer). The branch
+`orb-1.0` is already pushed to the fork `Hamuz-git/winget-pkgs`; a pull request
+to `microsoft/winget-pkgs` publishes it.
+
+For a new version, copy `winget/` to
+`manifests/h/Hamuz/Orb/<version>/`, update the version, URLs and both
+`InstallerSha256` values, then push to a new branch of the fork and open a pull
+request titled `New version: Hamuz.Orb version <version>`.
+
+The first contribution needs the Microsoft CLA, which the bot links in a
+comment on the pull request.
+
+## AUR (Arch): `orb-bin`
+
+Files are ready in `aur/PKGBUILD` and `aur/.SRCINFO`, with the checksums of the
+v1.0 archives already filled in.
+
+1. Create an account on aur.archlinux.org and add your SSH public key in *My
+   Account → SSH Public Key*.
+2. Clone the empty package and copy the two files:
+
+   ```sh
+   git clone ssh://aur@aur.archlinux.org/orb-bin.git
+   cd orb-bin
+   cp ~/Coding/Orb/packaging/aur/PKGBUILD ~/Coding/Orb/packaging/aur/.SRCINFO .
+   ```
+
+3. Test it: `makepkg -si`
+4. Publish:
+
+   ```sh
+   git add PKGBUILD .SRCINFO
+   git commit -m "orb-bin 1.0-1"
+   git push
+   ```
+
+Users then run `paru -S orb-bin` or `yay -S orb-bin`.
+
+For a new version: change `pkgver`, run `updpkgsums`, then
+`makepkg --printsrcinfo > .SRCINFO`, commit both files.
+
+## COPR (Fedora)
+
+`copr/orb.spec` does not compile anything: it repackages the release binary, so
+it works even though `go.mod` asks for a Go newer than the one Fedora ships.
+`rpmbuild -ba` has been tested on Fedora 45.
+
+1. Create a project on copr.fedorainfracloud.org and log in with the Fedora
+   account; get an API token from *Settings → API Token*.
+2. Create the project:
+
+   ```sh
+   copr-cli create orb --chroots fedora-43-x86_64,fedora-43-aarch64
+   ```
+
+3. Build from the spec:
+
+   ```sh
+   copr-cli build orb copr/orb.spec
+   ```
+
+Users install it with:
+
+```sh
+sudo dnf copr enable <fedora-user>/orb
+sudo dnf install orb
+```
+
+## PPA (Ubuntu)
+
+Files are in `ppa/debian`. The build compiles from source with `golang-go`, so
+the Ubuntu series you target must ship **Go 1.27.3 or newer**. That is not the
+case for noble, so today the PPA only works on a series new enough (or with a
+`golang-1.27` package installed, which would have to be added as a
+`Build-Depends`).
+
+1. Create a Launchpad account, upload a GPG key and create a PPA named `orb`.
+2. Copy `ppa/debian` into the source tree, next to `cmd/`:
+
+   ```sh
+   cp -r packaging/ppa/debian .
+   ```
+
+3. Build and sign the source package: `debuild -S -sa`
+4. Upload it:
+
+   ```sh
+   dput ppa:<launchpad-user>/orb ../orb_1.0_source.changes
+   ```
+
+If you do not want to wait for a newer Ubuntu, the alternative is to keep using
+the `.deb` from the release: it is the same binary and needs no repository.
+
+## Chocolatey
+
+Files are in `choco/` (`orb.nuspec` and `tools/chocolateyinstall.ps1`). The
+script downloads the Windows zip, checks the SHA-256 and creates the `orb` shim.
+It has not been run, because Chocolatey needs Windows.
+
+1. Create an account on community.chocolatey.org and copy the API key.
+2. Update the version, the two checksums and the release notes URL in
+   `choco/orb.nuspec` and `choco/tools/chocolateyinstall.ps1`.
+3. Test locally in an elevated PowerShell: `choco pack` then
+   `choco install orb -s . -f`
+4. Push: `choco push orb.1.0.nupkg --source https://push.chocolatey.org/ --api-key <key>`
+
+The package goes through moderation, which can take a few days.
+
+## What is not planned
+
+- **Snap and Flatpak**: both sandbox the app. Orb has to run `apt`, `pacman`,
+  `brew`, `sudo` and read the real system, so inside a sandbox it cannot work.
+- **homebrew-core**: it requires notability criteria (stars, downloads,
+  dependents) that a new project does not meet. The tap is the supported route.
+
+## Version bump checklist
+
+1. Tag and release: `git tag -a v<version> -m "Orb v<version>" && git push origin v<version>`
+2. Wait for the GitHub Actions run to attach the archives, the packages and
+   `checksums.txt`.
+3. Update `homebrew/orb.rb` (version + 4 checksums) and push it to the tap.
+4. Update `scoop/orb.json` (version + 2 hashes) and push it to the bucket.
+5. Add `winget/` to `manifests/h/Hamuz/Orb/<version>/` and open a pull request.
+6. Update `aur/PKGBUILD` (`pkgver`, `updpkgsums`, `.SRCINFO`) and push.
+7. Update `Version` in `copr/orb.spec` and rebuild the COPR project.
+8. Update the version and the dates in `ppa/debian/changelog` and upload.
+9. Update `choco/` and push.

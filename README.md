@@ -95,6 +95,33 @@ xattr -d com.apple.quarantine ~/.local/bin/orb
 On Windows, extract the zip and move `orb.exe` to
 `%LOCALAPPDATA%\Orb\bin`, then add that folder to your `PATH`.
 
+### Linux packages
+
+Every release also ships native packages, built from the same binaries as the
+archives. They install `orb` in `/usr/bin` and the license and the README in
+`/usr/share/doc/orb`:
+
+| System | Package | Install |
+|---|---|---|
+| Debian, Ubuntu, Mint | `orb_amd64.deb`, `orb_arm64.deb` | `sudo apt install ./orb_amd64.deb` |
+| Fedora, RHEL, openSUSE | `orb_amd64.rpm`, `orb_arm64.rpm` | `sudo dnf install ./orb_amd64.rpm` |
+| Alpine | `orb_amd64.apk`, `orb_arm64.apk` | `sudo apk add --allow-untrusted ./orb_amd64.apk` |
+| Arch Linux | `orb_amd64.pkg.tar.zst`, `orb_arm64.pkg.tar.zst` | `sudo pacman -U orb_amd64.pkg.tar.zst` |
+
+Download them from the
+[latest release](https://github.com/Hamuz-git/Orb/releases/latest), or directly
+with `releases/latest/download/<file>`. `amd64` is x86-64, `arm64` is ARM64.
+
+The packages are **not signed with a PGP key**, so Fedora 41 and newer, where
+`rpm` requires a signature, refuse them by default. Use:
+
+```sh
+sudo rpm -i --nosignature --nodeps orb_amd64.rpm
+```
+
+On Debian and Ubuntu the package recommends `glow`, which `apt` installs if it
+is available in your repositories.
+
 ### Homebrew
 
 ```sh
@@ -107,9 +134,20 @@ in [packaging/homebrew/orb.rb](packaging/homebrew/orb.rb). It installs the
 release binary for macOS or Linux and recommends `glow` for the full-screen
 help.
 
-Arch (AUR), Ubuntu (PPA) and Fedora (COPR) packaging files are in
-[packaging/](packaging/), but they are not published yet. Until then, use the
-install script or build from source.
+### Scoop (Windows)
+
+```powershell
+scoop bucket add hamuz https://github.com/Hamuz-git/scoop-bucket
+scoop install orb
+```
+
+The manifest lives in
+[Hamuz-git/scoop-bucket](https://github.com/Hamuz-git/scoop-bucket) and installs
+the `orb.exe` from the release, so `scoop update orb` follows new versions.
+
+AUR, COPR, PPA and Chocolatey files are ready in [packaging/](packaging/) but
+not published yet: the native packages above cover the same systems in the
+meantime.
 
 ### From source
 
@@ -253,7 +291,8 @@ Orb needs to change.
 Releases are built with [GoReleaser](https://goreleaser.com) from
 [.goreleaser.yaml](.goreleaser.yaml). The GitHub Actions workflow in
 [.github/workflows/release.yml](.github/workflows/release.yml) runs on every
-tag that starts with `v` and publishes the archives and `checksums.txt`:
+tag that starts with `v` and publishes the archives, the native Linux packages
+(`deb`, `rpm`, `apk`, `pacman`) and `checksums.txt`:
 
 ```sh
 git tag -a v1.0 -m "Orb v1.0"
