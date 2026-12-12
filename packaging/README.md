@@ -10,7 +10,7 @@ below either serves those files or repackages them.
 | Scoop bucket | **live** | update the manifest (see below) |
 | winget | manifest ready, [PR #504101](https://github.com/microsoft/winget-pkgs/pull/504101) open | merged by the winget team |
 | AUR (`orb-bin`) | files ready in `aur/` | blocked: AUR registration is globally paused |
-| COPR (Fedora) | **live** at `hamuz/orb` | nothing to do (see below) |
+| COPR (Fedora) | **live** at `hamuz/orb` | update `orb.spec` and upload the new SRPM |
 | PPA (Ubuntu) | files ready in `ppa/` | you: Launchpad + GPG key |
 | Chocolatey | files ready in `choco/` | you: account + API key, then moderation |
 
