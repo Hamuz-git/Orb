@@ -15,12 +15,14 @@ know.
 
 ## Why Orb is open source
 
-Orb was built with AI assistance. I believe that code generated with AI should
-be open source: it is derived from the work of all the people who wrote the
-code and the documentation that trained the model, and hiding it would turn
-that shared knowledge into a private asset. Keeping it open means anyone can
-read it, audit it, learn from it, fork it and improve it — and it keeps the
-project honest about what the AI wrote and what I changed.
+Orb was built with AI assistance, and I like open-source software: I use it
+every day and I want the tools I build to give back the same freedom. I also
+believe that code generated with AI should be open source: it is derived from
+the work of all the people who wrote the code and the documentation that
+trained the model, and hiding it would turn that shared knowledge into a
+private asset. Keeping it open means anyone can read it, audit it, learn from
+it, fork it and improve it — and it keeps the project honest about what the AI
+wrote and what I changed.
 
 That is why Orb is released under the **GNU GPL v3**, why the full source and
 the exact release configuration live in this repository, and why every release
