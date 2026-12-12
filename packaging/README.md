@@ -71,9 +71,10 @@ scoop install orb
 
 ## winget
 
-Manifests are in `winget/` (schema 1.10.0, portable zip installer). The branch
-`orb-1.0` is already pushed to the fork `Hamuz-git/winget-pkgs`; a pull request
-to `microsoft/winget-pkgs` publishes it.
+Manifests are in `winget/` (schema 1.28.0, portable zip installer). The branch
+`orb-1.0` is already pushed to the fork `Hamuz-git/winget-pkgs` and the pull
+request is open:
+[microsoft/winget-pkgs#504101](https://github.com/microsoft/winget-pkgs/pull/504101).
 
 For a new version, copy `winget/` to
 `manifests/h/Hamuz/Orb/<version>/`, update the version, URLs and both

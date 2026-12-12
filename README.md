@@ -145,6 +145,8 @@ The manifest lives in
 [Hamuz-git/scoop-bucket](https://github.com/Hamuz-git/scoop-bucket) and installs
 the `orb.exe` from the release, so `scoop update orb` follows new versions.
 
+The winget manifest is in review in
+[microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs/pull/504101).
 AUR, COPR, PPA and Chocolatey files are ready in [packaging/](packaging/) but
 not published yet: the native packages above cover the same systems in the
 meantime.
