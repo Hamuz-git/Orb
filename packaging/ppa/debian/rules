@@ -8,9 +8,13 @@ export GOCACHE := $(CURDIR)/.gocache
 	dh $@
 
 override_dh_auto_build:
-	go build -trimpath -o orb ./cmd/orb
+	go build -trimpath -ldflags="-s -w" -o orb ./cmd/orb
 
 override_dh_auto_test:
 
 override_dh_auto_install:
 	install -Dm755 orb debian/orb/usr/bin/orb
+
+# dh_dwz cannot handle the compressed DWARF sections of a Go binary and aborts
+# the build; the binary is already stripped with -s -w above.
+override_dh_dwz:

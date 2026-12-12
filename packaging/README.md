@@ -142,11 +142,10 @@ sudo dnf install orb
 
 ## PPA (Ubuntu)
 
-Files are in `ppa/debian`. The build compiles from source with `golang-go`, so
-the Ubuntu series you target must ship **Go 1.27.3 or newer**. That is not the
-case for noble, so today the PPA only works on a series new enough (or with a
-`golang-1.27` package installed, which would have to be added as a
-`Build-Depends`).
+Files are in `ppa/debian` and the package builds from source with the
+`golang-go` of the distribution. `go.mod` targets **Go 1.22**, so it builds on
+Ubuntu 24.04 and everything newer; the whole `dpkg-buildpackage -b` flow has
+been tested on noble (Go 1.22.2).
 
 1. Create a Launchpad account, upload a GPG key and create a PPA named `orb`.
 2. Copy `ppa/debian` into the source tree, next to `cmd/`:
@@ -162,8 +161,8 @@ case for noble, so today the PPA only works on a series new enough (or with a
    dput ppa:<launchpad-user>/orb ../orb_1.0_source.changes
    ```
 
-If you do not want to wait for a newer Ubuntu, the alternative is to keep using
-the `.deb` from the release: it is the same binary and needs no repository.
+`debian/rules` overrides `dh_dwz`: the tool cannot read the compressed DWARF
+sections of a Go binary and aborts the build otherwise.
 
 ## Chocolatey
 

@@ -1,7 +1,7 @@
 # Orb
 
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
-[![Go 1.27+](https://img.shields.io/badge/go-1.27%2B-00ADD8.svg)](https://go.dev)
+[![Go 1.22+](https://img.shields.io/badge/go-1.22%2B-00ADD8.svg)](https://go.dev)
 [![Latest release](https://img.shields.io/github/v/release/Hamuz-git/Orb)](https://github.com/Hamuz-git/Orb/releases/latest)
 
 **One command for all your package managers.** Say what you want to do, and Orb
@@ -153,7 +153,7 @@ meantime.
 
 ### From source
 
-You need **Go 1.27.3 or newer**:
+You need **Go 1.22 or newer**:
 
 ```sh
 git clone https://github.com/Hamuz-git/Orb.git

@@ -1,3 +1,3 @@
 module github.com/Hamuz-git/Orb
 
-go 1.27.3
+go 1.22
