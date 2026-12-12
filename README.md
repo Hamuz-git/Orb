@@ -60,7 +60,7 @@ Every release ships one archive per platform. Pick yours:
 | Linux | x86-64 | [orb_linux_amd64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_linux_amd64.tar.gz) |
 | Linux | ARM64 | [orb_linux_arm64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_linux_arm64.tar.gz) |
 | macOS | Intel | [orb_darwin_amd64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_darwin_amd64.tar.gz) |
-| macOS | Apple Silicon (M CPUs) | [orb_darwin_arm64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_darwin_arm64.tar.gz) |
+| macOS | Apple Silicon (M-series) | [orb_darwin_arm64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_darwin_arm64.tar.gz) |
 | FreeBSD | x86-64 | [orb_freebsd_amd64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_freebsd_amd64.tar.gz) |
 | FreeBSD | ARM64 | [orb_freebsd_arm64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_freebsd_arm64.tar.gz) |
 | NetBSD | x86-64 | [orb_netbsd_amd64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_netbsd_amd64.tar.gz) |
