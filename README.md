@@ -8,9 +8,10 @@
 picks the right manager and runs the right command, with the syntax you already
 know.
 
-> **v1.0** — Arch Linux (`pacman`, `paru`, `yay`, `flatpak`) is tested end to
-> end. Every other backend is written from the official documentation of its
-> manager and is **experimental**: please open an issue with what does not work.
+> **v1.0** — Arch Linux (`pacman`, `paru`, `yay`, `flatpak`) and Homebrew on
+> Linux are tested end to end. Every other backend is written from the official
+> documentation of its manager and is **experimental**: please open an issue
+> with what does not work.
 
 ## Why Orb is open source
 
@@ -253,6 +254,8 @@ Every command has familiar aliases (`add`, `-S`, `uninstall`, `-Syu`,
 | Gentoo | `emerge` |
 | FreeBSD | `pkg` |
 | NetBSD | `pkgin` |
+
+Homebrew (`brew`) also works on Linux, not only on macOS.
 | Windows | `winget`, `choco` |
 
 An action that a manager does not have (for example `removedeps` with
