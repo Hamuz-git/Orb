@@ -1,7 +1,7 @@
 Source: orb
 Section: utils
 Priority: optional
-Maintainer: Hamuz-git <167613349+Hamuz-git@users.noreply.github.com>
+Maintainer: Hamuz-git <launchpad.skylight797@passinbox.com>
 Build-Depends: debhelper-compat (= 13), golang-go
 Standards-Version: 4.6.2
 Homepage: https://github.com/Hamuz-git/Orb
