@@ -1,6 +1,6 @@
 # Orb is a static Go binary. This spec does not compile anything: it repackages
-# the release binary, so COPR does not need a Go toolchain as new as go.mod.
-# (go.mod asks for Go 1.27, while every current Fedora ships an older one.)
+# the release binary, so the COPR package is the exact binary that was tested
+# and published, and the build does not depend on the Go version of the chroot.
 
 %global debug_package %{nil}
 
