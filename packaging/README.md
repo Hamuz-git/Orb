@@ -115,29 +115,28 @@ For a new version: change `pkgver`, run `updpkgsums`, then
 
 ## COPR (Fedora)
 
-`copr/orb.spec` does not compile anything: it repackages the release binary, so
-it works even though `go.mod` asks for a Go newer than the one Fedora ships.
-`rpmbuild -ba` has been tested on Fedora 45.
-
-1. Create a project on copr.fedorainfracloud.org and log in with the Fedora
-   account; get an API token from *Settings → API Token*.
-2. Create the project:
-
-   ```sh
-   copr-cli create orb --chroots fedora-43-x86_64,fedora-43-aarch64
-   ```
-
-3. Build from the spec:
-
-   ```sh
-   copr-cli build orb copr/orb.spec
-   ```
-
-Users install it with:
+Live at [copr.fedorainfracloud.org/coprs/hamuz/orb](https://copr.fedorainfracloud.org/coprs/hamuz/orb/).
+Users install with:
 
 ```sh
-sudo dnf copr enable <fedora-user>/orb
+sudo dnf copr enable hamuz/orb
 sudo dnf install orb
+```
+
+`copr/orb.spec` does not compile anything: it repackages the release binary, so
+the package is byte-identical to the tested release binary and does not depend
+on the Go version of the Fedora chroot. Chroots: Fedora 43, 44 and 45, x86_64
+and aarch64 (build
+[11478017](https://copr.fedorainfracloud.org/coprs/build/11478017) succeeded on
+all six).
+
+For a new version, update `Version` in `orb.spec`, build a new SRPM and upload
+it:
+
+```sh
+# sources in ~/rpmbuild/SOURCES: orb_linux_amd64.tar.gz and orb_linux_arm64.tar.gz
+rpmbuild -bs copr/orb.spec
+copr-cli build orb ~/rpmbuild/SRPMS/orb-<version>-1.*.src.rpm
 ```
 
 ## PPA (Ubuntu)

@@ -112,8 +112,17 @@ Download them from the
 [latest release](https://github.com/Hamuz-git/Orb/releases/latest), or directly
 with `releases/latest/download/<file>`. `amd64` is x86-64, `arm64` is ARM64.
 
-The packages are **not signed with a PGP key**, so Fedora 41 and newer, where
-`rpm` requires a signature, refuse them by default. Use:
+The release packages are **not signed with a PGP key**, so Fedora 41 and newer,
+where `rpm` requires a signature, refuse them by default. On Fedora use the
+COPR repository instead, which serves signed repository metadata and a working
+`dnf install`:
+
+```sh
+sudo dnf copr enable hamuz/orb
+sudo dnf install orb
+```
+
+If you prefer the standalone package, use:
 
 ```sh
 sudo rpm -i --nosignature --nodeps orb_amd64.rpm
@@ -147,9 +156,11 @@ the `orb.exe` from the release, so `scoop update orb` follows new versions.
 
 The winget manifest is in review in
 [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs/pull/504101).
-AUR, COPR, PPA and Chocolatey files are ready in [packaging/](packaging/) but
-not published yet: the native packages above cover the same systems in the
-meantime.
+Fedora has a live
+[COPR repository](https://copr.fedorainfracloud.org/coprs/hamuz/orb/), so the
+install above works with `dnf`. AUR, PPA and Chocolatey files are ready in
+[packaging/](packaging/) but not published yet: the native packages above cover
+the same systems in the meantime.
 
 ### From source
 
