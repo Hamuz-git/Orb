@@ -11,7 +11,7 @@ below either serves those files or repackages them.
 | winget | manifest ready, [PR #504101](https://github.com/microsoft/winget-pkgs/pull/504101) open | merged by the winget team |
 | AUR (`orb-bin`) | files ready in `aur/` | blocked: AUR registration is globally paused |
 | COPR (Fedora) | **live** at `hamuz/orb` | update `orb.spec` and upload the new SRPM |
-| PPA (Ubuntu) | files ready in `ppa/` | you: Launchpad + GPG key |
+| PPA (Ubuntu) | **created** at `ppa:hamuz/orb`, first publish pending | upload new source packages |
 | Chocolatey | files ready in `choco/` | you: account + API key, then moderation |
 
 Everything here needs the repository to be **public**.
@@ -158,6 +158,11 @@ Files are in `ppa/debian` and the package builds from source with the
 `golang-go` of the distribution. `go.mod` targets **Go 1.22**, so it builds on
 Ubuntu 24.04 and everything newer; the whole `dpkg-buildpackage -b` flow has
 been tested on noble (Go 1.22.2).
+
+The PPA exists at
+[`ppa:hamuz/orb`](https://launchpad.net/~hamuz/+archive/ubuntu/orb). Source
+`orb 1.0` built successfully for noble; Launchpad has not yet published the
+repository index for the first upload.
 
 1. Create a Launchpad account, upload a GPG key and create a PPA named `orb`.
 2. Copy `ppa/debian` into the source tree, next to `cmd/`:
