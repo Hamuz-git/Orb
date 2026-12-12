@@ -8,9 +8,9 @@ below either serves those files or repackages them.
 | `deb`, `rpm`, `apk`, `pacman` packages | **live** in every release | nothing to do (GoReleaser) |
 | Homebrew tap | **live** | update the formula (see below) |
 | Scoop bucket | **live** | update the manifest (see below) |
-| winget | manifest ready, pull request to `microsoft/winget-pkgs` | merged by the winget team |
-| AUR (`orb-bin`) | files ready in `aur/` | you: account + SSH key, then `git push` |
-| COPR (Fedora) | spec ready in `copr/` | you: Fedora account + token |
+| winget | manifest ready, [PR #504101](https://github.com/microsoft/winget-pkgs/pull/504101) open | merged by the winget team |
+| AUR (`orb-bin`) | files ready in `aur/` | blocked: AUR registration is globally paused |
+| COPR (Fedora) | **live** at `hamuz/orb` | nothing to do (see below) |
 | PPA (Ubuntu) | files ready in `ppa/` | you: Launchpad + GPG key |
 | Chocolatey | files ready in `choco/` | you: account + API key, then moderation |
 
@@ -31,9 +31,16 @@ They install `/usr/bin/orb`, `/usr/share/doc/orb/{README.md,LICENSE}` and
 recommend `glow`. The names do not contain the version, so
 `releases/latest/download/orb_amd64.deb` always points at the newest one.
 
-They are **not PGP-signed**. On Fedora 41 and newer `rpm` requires a signature,
-so users there need `sudo rpm -i --nosignature --nodeps orb_amd64.rpm` until the
-COPR package exists.
+They are **not PGP-signed**. On Fedora 41 and newer `rpm` requires a
+signature, so users there should use the live COPR repository:
+
+```sh
+sudo dnf copr enable hamuz/orb
+sudo dnf install orb
+```
+
+or install the standalone file with
+`sudo rpm -i --nosignature --nodeps orb_amd64.rpm`.
 
 To check a release before publishing it:
 
@@ -88,6 +95,12 @@ comment on the pull request.
 
 Files are ready in `aur/PKGBUILD` and `aur/.SRCINFO`, with the checksums of the
 v1.0 archives already filled in.
+
+**Status (December 2026): AUR registration is globally paused** after the
+malicious-package incident, and new accounts cannot be created; there is no
+published ETA. The files below are tested with `makepkg` and can be pushed as
+soon as registration reopens, or handed to an existing maintainer through the
+`aur-general` mailing list.
 
 1. Create an account on aur.archlinux.org and add your SSH public key in *My
    Account → SSH Public Key*.
