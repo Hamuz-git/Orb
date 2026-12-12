@@ -8,7 +8,7 @@
 picks the right manager and runs the right command, with the syntax you already
 know.
 
-> **v1.0** — Arch Linux (`pacman`, `paru`, `yay`, `flatpak`) and Homebrew on
+> **v1.0** — Arch Linux (`pacman`, `paru`, `yay`), Flatpak and Homebrew on
 > Linux are tested end to end. Every other backend is written from the official
 > documentation of its manager and is **experimental**: please open an issue
 > with what does not work.
@@ -246,18 +246,18 @@ Every command has familiar aliases (`add`, `-S`, `uninstall`, `-Syu`,
 
 | System | Managers |
 |---|---|
-| Arch Linux | `pacman`, `paru`, `yay`, `flatpak` |
-| Debian, Ubuntu | `apt`, `mist`, `flatpak`, `snap` |
-| Fedora | `dnf`, `copr`, `flatpak` |
-| macOS | `brew`, `port`, `mas` (updates only) |
-| openSUSE | `zypper`, `opi`, `flatpak`, `snap` |
+| Linux (universal) | `flatpak`, `snap` |
+| Linux and macOS (universal) | `brew` |
+| Arch Linux | `pacman`, `paru`, `yay` |
+| Debian, Ubuntu | `apt`, `mist` |
+| Fedora | `dnf`, `copr` |
+| macOS | `port`, `mas` (updates only) |
+| openSUSE | `zypper`, `opi` |
 | Void Linux | `xbps` |
 | Alpine Linux | `apk` |
 | Gentoo | `emerge` |
 | FreeBSD | `pkg` |
 | NetBSD | `pkgin` |
-
-Homebrew (`brew`) also works on Linux, not only on macOS.
 | Windows | `winget`, `choco` |
 
 An action that a manager does not have (for example `removedeps` with
