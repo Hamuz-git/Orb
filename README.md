@@ -30,6 +30,17 @@ ships the binaries together with a `checksums.txt` file.
 
 ## Install
 
+| Method | Command | Best for |
+|---|---|---|
+| Quick install script | `curl … \| sh` / `irm … \| iex` | Linux, macOS, FreeBSD, NetBSD, Windows |
+| Direct download (archives) | [release page](https://github.com/Hamuz-git/Orb/releases/latest) | manual install, any system |
+| Native packages (deb/rpm/apk/pacman) | from the release page | standalone `.deb`, `.rpm`, … |
+| Homebrew tap | `brew install Hamuz-git/tap/orb` | macOS and Linux |
+| Scoop bucket | `scoop install orb` | Windows |
+| COPR (Fedora) | `sudo dnf copr enable hamuz/orb` | Fedora, signed metadata |
+| PPA (Ubuntu) | `sudo add-apt-repository ppa:hamuz/orb` | Ubuntu 24.04+ |
+| From source | `go build -o orb ./cmd/orb` | Go 1.22+ |
+
 ### Quick install
 
 **Linux, macOS, FreeBSD, NetBSD** — downloads the right binary, verifies its
@@ -51,7 +62,47 @@ install anything if the checksum does not match, and never touch system
 folders. If `~/.local/bin` is not in your `PATH`, the script prints a warning
 with the line to add to your shell configuration.
 
-### Linux packages
+### Direct download (archives)
+
+Every release ships one archive per platform (`.tar.gz` for Unix-like systems,
+`.zip` for Windows) plus native Linux packages. Grab them from the
+[release page](https://github.com/Hamuz-git/Orb/releases/latest):
+
+- Linux, macOS, FreeBSD, NetBSD: `orb_<os>_<arch>.tar.gz`
+- Windows: `orb_windows_<arch>.zip`
+
+`amd64` is x86-64, `arm64` is ARM64. Verify the download before running it:
+
+```sh
+# Linux, FreeBSD, NetBSD
+sha256sum orb_linux_amd64.tar.gz
+
+# macOS
+shasum -a 256 orb_darwin_arm64.tar.gz
+```
+
+Then install it by hand:
+
+```sh
+tar -xzf orb_linux_amd64.tar.gz
+mkdir -p ~/.local/bin
+install -m 755 orb ~/.local/bin/orb
+```
+
+On macOS, if the archive came from a browser or AirDrop, remove the quarantine
+flag once:
+
+```sh
+xattr -d com.apple.quarantine ~/.local/bin/orb
+```
+
+On Windows, extract the zip and move `orb.exe` to
+`%LOCALAPPDATA%\Orb\bin`, then add that folder to your `PATH`.
+
+The checksums of all archives are in
+[checksums.txt](https://github.com/Hamuz-git/Orb/releases/latest/download/checksums.txt).
+
+### Native packages (deb, rpm, apk, pacman)
 
 Every release also ships native packages, built from the same binaries as the
 archives. They install `orb` in `/usr/bin` and the license and the README in
@@ -66,7 +117,7 @@ archives. They install `orb` in `/usr/bin` and the license and the README in
 
 Download them from the
 [latest release](https://github.com/Hamuz-git/Orb/releases/latest), or directly
-with `releases/latest/download/<file>`. `amd64` is x86-64, `arm64` is ARM64.
+with `releases/latest/download/<file>`.
 
 The release packages are **not signed with a PGP key**, so Fedora 41 and newer,
 where `rpm` requires a signature, refuse them by default. On Fedora use the
@@ -110,11 +161,25 @@ The manifest lives in
 [Hamuz-git/scoop-bucket](https://github.com/Hamuz-git/scoop-bucket) and installs
 the `orb.exe` from the release, so `scoop update orb` follows new versions.
 
+### winget
+
 The winget manifest is in review in
 [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs/pull/504101).
+
+### COPR (Fedora)
+
 Fedora has a live
 [COPR repository](https://copr.fedorainfracloud.org/coprs/hamuz/orb/), so the
-install above works with `dnf`. The Ubuntu PPA is live at
+install above works with `dnf`:
+
+```sh
+sudo dnf copr enable hamuz/orb
+sudo dnf install orb
+```
+
+### PPA (Ubuntu)
+
+The Ubuntu PPA is live at
 [`ppa:hamuz/orb`](https://launchpad.net/~hamuz/+archive/ubuntu/orb):
 
 ```sh
@@ -124,8 +189,18 @@ sudo apt install orb
 orb help
 ```
 
-AUR and Chocolatey files are ready in [packaging/](packaging/) but not
-published yet.
+For Ubuntu 26.04 (Resolute) and later, copy the published package from noble:
+
+1. https://launchpad.net/~hamuz/+archive/ubuntu/orb/+copy-packages
+2. source `orb 1.0` from **noble** → destination **Resolute**
+3. tick **Rebuild the copied sources** → **Copy packages**
+
+### Not yet published
+
+- **AUR** (`orb-bin`): `PKGBUILD` and `.SRCINFO` ready in `packaging/aur/`,
+  blocked by globally paused AUR registrations.
+- **Chocolatey**: `orb.nuspec` ready in `packaging/choco/`, needs a Windows
+  machine and an API key.
 
 ### From source
 
