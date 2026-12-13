@@ -34,12 +34,11 @@ Every word has one single meaning in Orb, even where other managers use it diffe
 
 | System | Managers |
 |---|---|
-| Linux (universal) | `flatpak`, `snap` |
-| Linux and macOS (universal) | `brew` |
+| Linux (universal) | `flatpak`, `snap`, `brew` |
 | Arch Linux | `pacman`, `paru`, `yay` |
 | Debian, Ubuntu | `apt`, `mist` |
 | Fedora | `dnf`, `copr` |
-| macOS | `port`, `mas` (updates only) |
+| macOS | `brew`, `port`, `mas` (updates only) |
 | openSUSE | `zypper`, `opi` |
 | Void Linux | `xbps` |
 | Alpine Linux | `apk` |
