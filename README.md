@@ -73,16 +73,34 @@ Every release ships one archive per platform (`.tar.gz` for Unix-like systems,
 
 `amd64` is x86-64, `arm64` is ARM64. Verify the download before running it:
 
-# Linux, FreeBSD, NetBSD
+### Linux
 
 ```sh
 sha256sum orb_linux_amd64.tar.gz
 ```
 
-# macOS
+### FreeBSD
+
+```sh
+sha256 orb_freebsd_amd64.tar.gz
+```
+
+### NetBSD
+
+```sh
+sha256 orb_netbsd_amd64.tar.gz
+```
+
+### macOS
 
 ```sh
 shasum -a 256 orb_darwin_arm64.tar.gz
+```
+
+### Windows
+
+```powershell
+Get-FileHash orb_windows_amd64.zip
 ```
 
 Then install it by hand:
