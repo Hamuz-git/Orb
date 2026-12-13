@@ -51,53 +51,6 @@ install anything if the checksum does not match, and never touch system
 folders. If `~/.local/bin` is not in your `PATH`, the script prints a warning
 with the line to add to your shell configuration.
 
-### Direct download
-
-Every release ships one archive per platform. Pick yours:
-
-| System | Architecture | Download |
-|---|---|---|
-| Linux | x86-64 | [orb_linux_amd64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_linux_amd64.tar.gz) |
-| Linux | ARM64 | [orb_linux_arm64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_linux_arm64.tar.gz) |
-| macOS | Intel | [orb_darwin_amd64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_darwin_amd64.tar.gz) |
-| macOS | Apple Silicon (M-series) | [orb_darwin_arm64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_darwin_arm64.tar.gz) |
-| FreeBSD | x86-64 | [orb_freebsd_amd64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_freebsd_amd64.tar.gz) |
-| FreeBSD | ARM64 | [orb_freebsd_arm64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_freebsd_arm64.tar.gz) |
-| NetBSD | x86-64 | [orb_netbsd_amd64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_netbsd_amd64.tar.gz) |
-| NetBSD | ARM64 | [orb_netbsd_arm64.tar.gz](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_netbsd_arm64.tar.gz) |
-| Windows | x86-64 | [orb_windows_amd64.zip](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_windows_amd64.zip) |
-| Windows | ARM64 | [orb_windows_arm64.zip](https://github.com/Hamuz-git/Orb/releases/latest/download/orb_windows_arm64.zip) |
-
-The checksums of all archives are in
-[checksums.txt](https://github.com/Hamuz-git/Orb/releases/latest/download/checksums.txt).
-Verify the download before running it:
-
-```sh
-# Linux, FreeBSD, NetBSD
-sha256sum orb_linux_amd64.tar.gz
-
-# macOS
-shasum -a 256 orb_darwin_arm64.tar.gz
-```
-
-Then install it by hand:
-
-```sh
-tar -xzf orb_linux_amd64.tar.gz
-mkdir -p ~/.local/bin
-install -m 755 orb ~/.local/bin/orb
-```
-
-On macOS, if the archive came from a browser or AirDrop, remove the quarantine
-flag once:
-
-```sh
-xattr -d com.apple.quarantine ~/.local/bin/orb
-```
-
-On Windows, extract the zip and move `orb.exe` to
-`%LOCALAPPDATA%\Orb\bin`, then add that folder to your `PATH`.
-
 ### Linux packages
 
 Every release also ships native packages, built from the same binaries as the
