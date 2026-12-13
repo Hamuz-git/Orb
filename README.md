@@ -161,11 +161,18 @@ The winget manifest is in review in
 [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs/pull/504101).
 Fedora has a live
 [COPR repository](https://copr.fedorainfracloud.org/coprs/hamuz/orb/), so the
-install above works with `dnf`. The Ubuntu PPA exists at
-[`ppa:hamuz/orb`](https://launchpad.net/~hamuz/+archive/ubuntu/orb) and is
-waiting for Launchpad to publish its first upload. AUR and Chocolatey files are
-ready in [packaging/](packaging/) but not published yet: the native packages
-above cover the same systems in the meantime.
+install above works with `dnf`. The Ubuntu PPA is live at
+[`ppa:hamuz/orb`](https://launchpad.net/~hamuz/+archive/ubuntu/orb):
+
+```sh
+sudo add-apt-repository ppa:hamuz/orb
+sudo apt update
+sudo apt install orb
+orb help
+```
+
+AUR and Chocolatey files are ready in [packaging/](packaging/) but not
+published yet.
 
 ### From source
 

@@ -11,7 +11,7 @@ below either serves those files or repackages them.
 | winget | manifest ready, [PR #504101](https://github.com/microsoft/winget-pkgs/pull/504101) open | merged by the winget team |
 | AUR (`orb-bin`) | files ready in `aur/` | blocked: AUR registration is globally paused |
 | COPR (Fedora) | **live** at `hamuz/orb` | update `orb.spec` and upload the new SRPM |
-| PPA (Ubuntu) | **created** at `ppa:hamuz/orb`, first publish pending | upload new source packages |
+| PPA (Ubuntu) | **live** at `ppa:hamuz/orb` | `sudo add-apt-repository ppa:hamuz/orb && sudo apt install orb` |
 | Chocolatey | files ready in `choco/` | you: account + API key, then moderation |
 
 Everything here needs the repository to be **public**.
@@ -159,19 +159,29 @@ Files are in `ppa/debian` and the package builds from source with the
 Ubuntu 24.04 and everything newer; the whole `dpkg-buildpackage -b` flow has
 been tested on noble (Go 1.22.2).
 
-The PPA exists at
-[`ppa:hamuz/orb`](https://launchpad.net/~hamuz/+archive/ubuntu/orb). Source
-`orb 1.0` built successfully for noble; Launchpad has not yet published the
-repository index for the first upload.
+The PPA is live at [`ppa:hamuz/orb`](https://launchpad.net/~hamuz/+archive/ubuntu/orb).
+Source `orb 1.0` built successfully for noble and the repository index is
+published.
 
-1. Create a Launchpad account, upload a GPG key and create a PPA named `orb`.
-2. Copy `ppa/debian` into the source tree, next to `cmd/`:
+Install on Ubuntu 24.04 (noble):
 
-   ```sh
-   cp -r packaging/ppa/debian .
-   ```
+```sh
+sudo add-apt-repository ppa:hamuz/orb
+sudo apt update
+sudo apt install orb
+orb help
+```
 
-3. Build and sign the source package: `debuild -S -sa`
+For other series (e.g. Resolute 26.04) copy the published package from noble:
+
+1. https://launchpad.net/~hamuz/+archive/ubuntu/orb/+copy-packages
+2. source `orb 1.0` from **noble** → destination **Resolute**
+3. tick **Rebuild the copied sources** → **Copy packages**
+
+Files are in `ppa/debian` and the package builds from source with the
+`golang-go` of the distribution. `go.mod` targets **Go 1.22**, so it builds on
+Ubuntu 24.04 and everything newer; the whole `dpkg-buildpackage -b` flow has
+been tested on noble (Go 1.22.2).
 4. Upload it:
 
    ```sh
