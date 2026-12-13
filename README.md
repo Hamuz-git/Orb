@@ -73,11 +73,15 @@ Every release ships one archive per platform (`.tar.gz` for Unix-like systems,
 
 `amd64` is x86-64, `arm64` is ARM64. Verify the download before running it:
 
-```sh
 # Linux, FreeBSD, NetBSD
+
+```sh
 sha256sum orb_linux_amd64.tar.gz
+```
 
 # macOS
+
+```sh
 shasum -a 256 orb_darwin_arm64.tar.gz
 ```
 
