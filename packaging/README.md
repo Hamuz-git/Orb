@@ -178,16 +178,6 @@ For other series (e.g. Resolute 26.04) copy the published package from noble:
 2. source `orb 1.0` from **noble** → destination **Resolute**
 3. tick **Rebuild the copied sources** → **Copy packages**
 
-Files are in `ppa/debian` and the package builds from source with the
-`golang-go` of the distribution. `go.mod` targets **Go 1.22**, so it builds on
-Ubuntu 24.04 and everything newer; the whole `dpkg-buildpackage -b` flow has
-been tested on noble (Go 1.22.2).
-4. Upload it:
-
-   ```sh
-   dput ppa:<launchpad-user>/orb ../orb_1.0_source.changes
-   ```
-
 `debian/rules` overrides `dh_dwz`: the tool cannot read the compressed DWARF
 sections of a Go binary and aborts the build otherwise.
 
