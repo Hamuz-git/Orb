@@ -12,6 +12,7 @@ below either serves those files or repackages them.
 | AUR (`orb-bin`) | files ready in `aur/` | blocked: AUR registration is globally paused |
 | COPR (Fedora) | **live** at `hamuz/orb` | update `orb.spec` and upload the new SRPM |
 | PPA (Ubuntu) | **live** at `ppa:hamuz/orb` | `sudo add-apt-repository ppa:hamuz/orb && sudo apt install orb` |
+| Docker (GHCR) | built by `.github/workflows/docker.yml` on tags | `docker run --rm ghcr.io/hamuz-git/orb` |
 | Chocolatey | files ready in `choco/` | you: account + API key, then moderation |
 
 Everything here needs the repository to be **public**.
@@ -180,6 +181,22 @@ For other series (e.g. Resolute 26.04) copy the published package from noble:
 
 `debian/rules` overrides `dh_dwz`: the tool cannot read the compressed DWARF
 sections of a Go binary and aborts the build otherwise.
+
+## Docker (GHCR)
+
+`Dockerfile` builds a small Alpine image with the static `orb` binary and an
+updated `apk` index. `.github/workflows/docker.yml` publishes
+`ghcr.io/hamuz-git/orb` on every `v*` tag (linux/amd64 and linux/arm64) and can
+be run manually from the Actions tab. The image inherits the repository's
+license and `ENTRYPOINT ["orb"]`.
+
+```sh
+docker run --rm ghcr.io/hamuz-git/orb help
+docker run --rm ghcr.io/hamuz-git/orb search vim
+```
+
+If the package is private after the first push, set its visibility to public in
+the repository's Packages settings.
 
 ## Chocolatey
 

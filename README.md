@@ -39,6 +39,8 @@ ships the binaries together with a `checksums.txt` file.
 | Scoop bucket | `scoop install orb` | Windows |
 | COPR (Fedora) | `sudo dnf copr enable hamuz/orb` | Fedora, signed metadata |
 | PPA (Ubuntu) | `sudo add-apt-repository ppa:hamuz/orb` | Ubuntu 24.04+ |
+| Go install | `go install github.com/Hamuz-git/Orb/cmd/orb@latest` | Go 1.22+ |
+| Docker (GHCR) | `docker run --rm ghcr.io/hamuz-git/orb` | containers, CI, demos |
 | From source | `go build -o orb ./cmd/orb` | Go 1.22+ |
 
 ### Quick install
@@ -193,6 +195,34 @@ For Ubuntu 26.04 (Resolute) and later, copy the published package from noble:
   blocked by globally paused AUR registrations.
 - **Chocolatey**: `orb.nuspec` ready in `packaging/choco/`, needs a Windows
   machine and an API key.
+
+### Go install
+
+With **Go 1.22 or newer** the latest release can be installed straight from the
+module proxy:
+
+```sh
+go install github.com/Hamuz-git/Orb/cmd/orb@latest
+```
+
+The binary is written to `$GOBIN` (or `$(go env GOPATH)/bin`). API documentation
+lives on [pkg.go.dev](https://pkg.go.dev/github.com/Hamuz-git/Orb).
+
+### Docker (GHCR)
+
+A container image with the static binary is published to the GitHub Container
+Registry on every release:
+
+```sh
+docker run --rm ghcr.io/hamuz-git/orb help
+```
+
+The image is based on Alpine Linux, so `apk` is available inside it for quick
+tests and demos:
+
+```sh
+docker run --rm ghcr.io/hamuz-git/orb search vim
+```
 
 ### From source
 
