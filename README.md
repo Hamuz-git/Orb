@@ -193,6 +193,9 @@ For Ubuntu 26.04 (Resolute) and later, copy the published package from noble:
 
 - **AUR** (`orb-bin`): `PKGBUILD` and `.SRCINFO` ready in `packaging/aur/`,
   blocked by globally paused AUR registrations.
+- **aqua**: package submitted in
+  [aquaproj/aqua-registry#66176](https://github.com/aquaproj/aqua-registry/pull/66176).
+  Once merged: `aqua g -i Hamuz-git/Orb`.
 - **Chocolatey**: `orb.nuspec` ready in `packaging/choco/`, needs a Windows
   machine and an API key.
 

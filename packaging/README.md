@@ -12,6 +12,7 @@ below either serves those files or repackages them.
 | AUR (`orb-bin`) | files ready in `aur/` | blocked: AUR registration is globally paused |
 | COPR (Fedora) | **live** at `hamuz/orb` | update `orb.spec` and upload the new SRPM |
 | PPA (Ubuntu) | **live** at `ppa:hamuz/orb` | `sudo add-apt-repository ppa:hamuz/orb && sudo apt install orb` |
+| aqua-registry | [PR #66176](https://github.com/aquaproj/aqua-registry/pull/66176) open | merged by aqua maintainers |
 | Docker (GHCR) | built by `.github/workflows/docker.yml` on tags | `docker run --rm ghcr.io/hamuz-git/orb` |
 | Chocolatey | files ready in `choco/` | you: account + API key, then moderation |
 
@@ -181,6 +182,22 @@ For other series (e.g. Resolute 26.04) copy the published package from noble:
 
 `debian/rules` overrides `dh_dwz`: the tool cannot read the compressed DWARF
 sections of a Go binary and aborts the build otherwise.
+
+## aqua-registry
+
+The package is in review in
+[aquaproj/aqua-registry#66176](https://github.com/aquaproj/aqua-registry/pull/66176).
+It covers Linux, macOS and Windows on amd64/arm64 and verifies the archives with
+`checksums.txt`. Once merged:
+
+```sh
+aqua g -i Hamuz-git/Orb
+orb help
+```
+
+The registry entry maps the lowercase `orb` binary explicitly, because the
+repository name is `Orb`. The scaffold commit was generated with `argd s` and
+tested with `argd t` on all six supported environments.
 
 ## Docker (GHCR)
 
