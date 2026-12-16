@@ -16,10 +16,13 @@ everywhere if your OBS username is different.
 Install `osc`:
 
 ```sh
-sudo zypper install osc        # openSUSE
-sudo pacman -S osc             # Arch Linux
-# or: pipx install osc
+sudo zypper install osc                          # openSUSE
+sudo pacman -S python-pipx && pipx install osc   # Arch Linux
+# or on any distribution: pipx install osc
 ```
+
+If `osc` is not found after `pipx install`, run `pipx ensurepath` and open a
+new shell.
 
 The first `osc` command asks for the OBS username and password and stores them
 in `~/.config/osc/oscrc`.
