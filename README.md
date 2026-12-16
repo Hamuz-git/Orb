@@ -40,7 +40,6 @@ ships the binaries together with a `checksums.txt` file.
 | COPR (Fedora) | `sudo dnf copr enable hamuz/orb` | Fedora, signed metadata |
 | PPA (Ubuntu) | `sudo add-apt-repository ppa:hamuz/orb` | Ubuntu 24.04+ |
 | Go install | `go install github.com/Hamuz-git/Orb/cmd/orb@latest` | Go 1.22+ |
-| aqua | `aqua g -i Hamuz-git/Orb` | declarative, reproducible CLI setups |
 | Docker (GHCR) | `docker run --rm ghcr.io/hamuz-git/orb` | containers, CI, demos |
 | From source | `go build -o orb ./cmd/orb` | Go 1.22+ |
 
@@ -215,19 +214,6 @@ go install github.com/Hamuz-git/Orb/cmd/orb@latest
 
 The binary is written to `$GOBIN` (or `$(go env GOPATH)/bin`). API documentation
 lives on [pkg.go.dev](https://pkg.go.dev/github.com/Hamuz-git/Orb).
-
-### aqua
-
-Orb is in [aqua-registry](https://github.com/aquaproj/aqua-registry), so aqua can
-install it on Linux, macOS and Windows for amd64 and arm64:
-
-```sh
-aqua g -i Hamuz-git/Orb
-orb help
-```
-
-The registry entry pins the download URL and verifies the release archives
-against `checksums.txt`.
 
 ### Docker (GHCR)
 
