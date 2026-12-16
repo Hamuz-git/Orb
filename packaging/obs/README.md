@@ -10,7 +10,7 @@ checks their SHA-256 and installs the one matching the build architecture.
 ## What you need
 
 An OBS account. Create one at <https://build.opensuse.org> and choose a
-username. The files and commands below assume the username `hamuz`; replace it
+username. The files and commands below assume the username `Hamuz`; replace it
 everywhere if your OBS username is different.
 
 Install `osc`:
@@ -32,16 +32,16 @@ in `~/.config/osc/oscrc`.
 From the Orb repository:
 
 ```sh
-osc meta prj home:hamuz:orb -F packaging/obs/project.xml
-osc meta pkg home:hamuz:orb orb -F packaging/obs/package.xml
-osc checkout home:hamuz:orb orb
+osc meta prj home:Hamuz:orb -F packaging/obs/project.xml
+osc meta pkg home:Hamuz:orb orb -F packaging/obs/package.xml
+osc checkout home:Hamuz:orb orb
 ```
 
 Then copy the package files into the checkout and commit:
 
 ```sh
-cp packaging/obs/orb.spec packaging/obs/_service packaging/obs/orb.changes home:hamuz:orb/orb/
-cd home:hamuz:orb/orb
+cp packaging/obs/orb.spec packaging/obs/_service packaging/obs/orb.changes home:Hamuz:orb/orb/
+cd home:Hamuz:orb/orb
 osc add orb.spec _service orb.changes
 osc commit -m "Orb 1.0"
 ```
@@ -64,7 +64,7 @@ Tumbleweed on x86_64:
 
 ```sh
 sudo zypper addrepo -f \
-  https://download.opensuse.org/repositories/home:/hamuz:/orb/openSUSE_Tumbleweed/ \
+  https://download.opensuse.org/repositories/home:/Hamuz:/orb/openSUSE_Tumbleweed/ \
   hamuz-orb
 sudo zypper refresh
 sudo zypper install orb
@@ -74,7 +74,7 @@ Tumbleweed on aarch64:
 
 ```sh
 sudo zypper addrepo -f \
-  https://download.opensuse.org/repositories/home:/hamuz:/orb/openSUSE_Tumbleweed_ARM/ \
+  https://download.opensuse.org/repositories/home:/Hamuz:/orb/openSUSE_Tumbleweed_ARM/ \
   hamuz-orb
 sudo zypper refresh
 sudo zypper install orb
@@ -84,14 +84,14 @@ Leap 16.0:
 
 ```sh
 sudo zypper addrepo -f \
-  https://download.opensuse.org/repositories/home:/hamuz:/orb/openSUSE_Leap_16.0/ \
+  https://download.opensuse.org/repositories/home:/Hamuz:/orb/openSUSE_Leap_16.0/ \
   hamuz-orb
 sudo zypper refresh
 sudo zypper install orb
 ```
 
 The OBS project page is
-<https://build.opensuse.org/project/show/home:hamuz:orb>. OBS signs the
+<https://build.opensuse.org/project/show/home:Hamuz:orb>. OBS signs the
 repository metadata and the RPMs with its own key; `zypper` imports it when you
 confirm the repository.
 

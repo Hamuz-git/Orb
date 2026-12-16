@@ -172,11 +172,11 @@ Create the project and package on the [Open Build Service](https://build.opensus
 (replace `hamuz` with your OBS username):
 
 ```sh
-osc meta prj home:hamuz:orb -F obs/project.xml
-osc meta pkg home:hamuz:orb orb -F obs/package.xml
-osc co home:hamuz:orb orb
-cp obs/orb.spec obs/_service obs/orb.changes home:hamuz:orb/orb/
-cd home:hamuz:orb/orb
+osc meta prj home:Hamuz:orb -F obs/project.xml
+osc meta pkg home:Hamuz:orb orb -F obs/package.xml
+osc co home:Hamuz:orb orb
+cp obs/orb.spec obs/_service obs/orb.changes home:Hamuz:orb/orb/
+cd home:Hamuz:orb/orb
 osc add orb.spec _service orb.changes
 osc commit -m "Orb 1.0"
 ```
@@ -187,17 +187,17 @@ x86_64/aarch64. After the first successful build, users install with:
 ```sh
 # Tumbleweed, x86_64
 sudo zypper addrepo -f \
-  https://download.opensuse.org/repositories/home:/hamuz:/orb/openSUSE_Tumbleweed/ \
+  https://download.opensuse.org/repositories/home:/Hamuz:/orb/openSUSE_Tumbleweed/ \
   hamuz-orb
 
 # Tumbleweed, aarch64
 sudo zypper addrepo -f \
-  https://download.opensuse.org/repositories/home:/hamuz:/orb/openSUSE_Tumbleweed_ARM/ \
+  https://download.opensuse.org/repositories/home:/Hamuz:/orb/openSUSE_Tumbleweed_ARM/ \
   hamuz-orb
 
 # Leap 16.0
 sudo zypper addrepo -f \
-  https://download.opensuse.org/repositories/home:/hamuz:/orb/openSUSE_Leap_16.0/ \
+  https://download.opensuse.org/repositories/home:/Hamuz:/orb/openSUSE_Leap_16.0/ \
   hamuz-orb
 
 sudo zypper refresh
