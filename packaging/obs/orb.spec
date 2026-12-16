@@ -6,7 +6,8 @@
 
 Name:           orb
 Version:        1.0
-Release:        1%{?dist}
+# OBS fills in the release number; 0 is the conventional placeholder.
+Release:        0
 Summary:        One command for all your package managers
 License:        GPL-3.0-only
 URL:            https://github.com/Hamuz-git/Orb
@@ -47,5 +48,5 @@ install -Dm644 README.md %{buildroot}%{_docdir}/%{name}/README.md
 %{_bindir}/orb
 
 %changelog
-* Wed Dec 16 2026 Hamuz-git <167613349+Hamuz-git@users.noreply.github.com> - 1.0-1
+* Wed Dec 16 2026 Hamuz-git <167613349+Hamuz-git@users.noreply.github.com> - 1.0-0
 - Initial package, repackaged from the v1.0 release binaries
