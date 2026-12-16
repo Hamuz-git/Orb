@@ -24,9 +24,8 @@ private asset. Keeping it open means anyone can read it, audit it, learn from
 it, fork it and improve it — and it keeps the project honest about what the AI
 wrote and what I changed.
 
-That is why Orb is released under the **GNU GPL v3**, why the full source and
-the exact release configuration live in this repository, and why every release
-ships the binaries together with a `checksums.txt` file.
+That is why Orb is released under the **GNU GPL v3**, and why the full source and
+the exact release configuration live in this repository.
 
 ## Install
 
@@ -45,24 +44,23 @@ ships the binaries together with a `checksums.txt` file.
 
 ### Quick install
 
-**Linux, macOS, FreeBSD, NetBSD** — downloads the right binary, verifies its
-SHA-256 checksum and installs it in `~/.local/bin` (no `sudo` needed):
+**Linux, macOS, FreeBSD, NetBSD** — downloads the right binary and installs it
+in `~/.local/bin` (no `sudo` needed):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Hamuz-git/Orb/main/scripts/install.sh | sh
 ```
 
-**Windows** — downloads the right zip, verifies its SHA-256 checksum and
-installs it in `%LOCALAPPDATA%\Orb\bin`, adding that folder to your user `PATH`:
+**Windows** — downloads the right zip and installs it in
+`%LOCALAPPDATA%\Orb\bin`, adding that folder to your user `PATH`:
 
 ```powershell
 irm https://raw.githubusercontent.com/Hamuz-git/Orb/main/scripts/install.ps1 | iex
 ```
 
-Both scripts pick the archive for your operating system and CPU, refuse to
-install anything if the checksum does not match, and never touch system
-folders. If `~/.local/bin` is not in your `PATH`, the script prints a warning
-with the line to add to your shell configuration.
+Both scripts pick the archive for your operating system and CPU and never touch
+system folders. If `~/.local/bin` is not in your `PATH`, the script prints a
+warning with the line to add to your shell configuration.
 
 ### Direct download (archives)
 
@@ -73,7 +71,7 @@ Every release ships one archive per platform (`.tar.gz` for Unix-like systems,
 - Linux, macOS, FreeBSD, NetBSD: `orb_<os>_<arch>.tar.gz`
 - Windows: `orb_windows_<arch>.zip`
 
-`amd64` is x86-64, `arm64` is ARM64. The checksums of all archives are in [checksums.txt](https://github.com/Hamuz-git/Orb/releases/latest/download/checksums.txt).
+`amd64` is x86-64, `arm64` is ARM64.
 
 Then install it by hand:
 
@@ -92,9 +90,6 @@ xattr -d com.apple.quarantine ~/.local/bin/orb
 
 On Windows, extract the zip and move `orb.exe` to
 `%LOCALAPPDATA%\Orb\bin`, then add that folder to your `PATH`.
-
-The checksums of all archives are in
-[checksums.txt](https://github.com/Hamuz-git/Orb/releases/latest/download/checksums.txt).
 
 ### Native packages (deb, rpm, apk, pacman)
 
@@ -374,8 +369,8 @@ Orb needs to change.
 Releases are built with [GoReleaser](https://goreleaser.com) from
 [.goreleaser.yaml](.goreleaser.yaml). The GitHub Actions workflow in
 [.github/workflows/release.yml](.github/workflows/release.yml) runs on every
-tag that starts with `v` and publishes the archives, the native Linux packages
-(`deb`, `rpm`, `apk`, `pacman`) and `checksums.txt`:
+tag that starts with `v` and publishes the archives and the native Linux packages
+(`deb`, `rpm`, `apk`, `pacman`):
 
 ```sh
 git tag -a v1.0 -m "Orb v1.0"
