@@ -11,6 +11,7 @@ below either serves those files or repackages them.
 | winget | manifest ready, [PR #504101](https://github.com/microsoft/winget-pkgs/pull/504101) open | merged by the winget team |
 | AUR (`orb-bin`) | files ready in `aur/` | blocked: AUR registration is globally paused |
 | COPR (Fedora) | **live** at `hamuz/orb` | update `orb.spec` and upload the new SRPM |
+| openSUSE (OBS) | files ready in `obs/`, project not created | you: OBS account, then `osc` |
 | PPA (Ubuntu) | **live** at `ppa:hamuz/orb` | `sudo add-apt-repository ppa:hamuz/orb && sudo apt install orb` |
 | aqua-registry | [PR #66176](https://github.com/aquaproj/aqua-registry/pull/66176) open | merged by aqua maintainers |
 | Docker (GHCR) | built by `.github/workflows/docker.yml` on tags | `docker run --rm ghcr.io/hamuz-git/orb` |
@@ -154,6 +155,54 @@ rpmbuild -bs copr/orb.spec
 copr-cli build orb ~/rpmbuild/SRPMS/orb-<version>-1.*.src.rpm
 ```
 
+## openSUSE (zypper) via OBS
+
+Files are in `obs/`. The package repackages the Linux release binaries, so it
+does not compile anything and does not depend on the Go version of the chroot.
+`_service` downloads `orb_linux_amd64.tar.gz` and `orb_linux_arm64.tar.gz` from
+the GitHub release; `orb.spec` verifies their SHA-256 and installs the binary
+matching the build architecture.
+
+Create the project and package on the [Open Build Service](https://build.opensuse.org)
+(replace `hamuz` with your OBS username):
+
+```sh
+osc meta prj home:hamuz:orb -F obs/project.xml
+osc meta pkg home:hamuz:orb orb -F obs/package.xml
+osc co home:hamuz:orb orb
+cp obs/orb.spec obs/_service obs/orb.changes home:hamuz:orb/orb/
+cd home:hamuz:orb/orb
+osc add orb.spec _service orb.changes
+osc commit -m "Orb 1.0"
+```
+
+The project builds Tumbleweed x86_64, Tumbleweed aarch64 and Leap 16.0
+x86_64/aarch64. After the first successful build, users install with:
+
+```sh
+# Tumbleweed, x86_64
+sudo zypper addrepo -f \
+  https://download.opensuse.org/repositories/home:/hamuz:/orb/openSUSE_Tumbleweed/ \
+  hamuz-orb
+
+# Tumbleweed, aarch64
+sudo zypper addrepo -f \
+  https://download.opensuse.org/repositories/home:/hamuz:/orb/openSUSE_Tumbleweed_ARM/ \
+  hamuz-orb
+
+# Leap 16.0
+sudo zypper addrepo -f \
+  https://download.opensuse.org/repositories/home:/hamuz:/orb/openSUSE_Leap_16.0/ \
+  hamuz-orb
+
+sudo zypper refresh
+sudo zypper install orb
+```
+
+For a new version, update `Version` in `obs/orb.spec`, the two `path` values in
+`obs/_service`, both checksums in `obs/orb.spec` and `obs/orb.changes`, then
+commit with `osc`.
+
 ## PPA (Ubuntu)
 
 Files are in `ppa/debian` and the package builds from source with the
@@ -247,5 +296,7 @@ The package goes through moderation, which can take a few days.
 5. Add `winget/` to `manifests/h/Hamuz/Orb/<version>/` and open a pull request.
 6. Update `aur/PKGBUILD` (`pkgver`, `updpkgsums`, `.SRCINFO`) and push.
 7. Update `Version` in `copr/orb.spec` and rebuild the COPR project.
-8. Update the version and the dates in `ppa/debian/changelog` and upload.
-9. Update `choco/` and push.
+8. Update `Version`, `obs/orb.spec`, the `_service` paths and checksums, and
+   `obs/orb.changes`, then commit with `osc`.
+9. Update the version and the dates in `ppa/debian/changelog` and upload.
+10. Update `choco/` and push.

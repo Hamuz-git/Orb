@@ -105,7 +105,8 @@ archives. They install `orb` in `/usr/bin` and the license and the README in
 | System | Package | Install |
 |---|---|---|
 | Debian, Ubuntu, Mint | `orb_amd64.deb`, `orb_arm64.deb` | `sudo apt install ./orb_amd64.deb` |
-| Fedora, RHEL, openSUSE | `orb_amd64.rpm`, `orb_arm64.rpm` | `sudo dnf install ./orb_amd64.rpm` |
+| Fedora, RHEL | `orb_amd64.rpm`, `orb_arm64.rpm` | `sudo dnf install ./orb_amd64.rpm` |
+| openSUSE | `orb_amd64.rpm`, `orb_arm64.rpm` | `sudo zypper install --allow-unsigned-rpm ./orb_amd64.rpm` |
 | Alpine | `orb_amd64.apk`, `orb_arm64.apk` | `sudo apk add --allow-untrusted ./orb_amd64.apk` |
 | Arch Linux | `orb_amd64.pkg.tar.zst`, `orb_arm64.pkg.tar.zst` | `sudo pacman -U orb_amd64.pkg.tar.zst` |
 
@@ -113,10 +114,9 @@ Download them from the
 [latest release](https://github.com/Hamuz-git/Orb/releases/latest), or directly
 with `releases/latest/download/<file>`.
 
-The release packages are **not signed with a PGP key**, so Fedora 41 and newer,
-where `rpm` requires a signature, refuse them by default. On Fedora use the
-COPR repository instead, which serves signed repository metadata and a working
-`dnf install`:
+The release packages are **not signed with a PGP key**, so Fedora 41 and newer
+and openSUSE refuse them by default. On Fedora use the COPR repository instead,
+which serves signed repository metadata and a working `dnf install`:
 
 ```sh
 sudo dnf copr enable hamuz/orb
@@ -128,6 +128,10 @@ If you prefer the standalone package, use:
 ```sh
 sudo rpm -i --nosignature --nodeps orb_amd64.rpm
 ```
+
+On openSUSE, `zypper` accepts the standalone package with
+`sudo zypper install --allow-unsigned-rpm ./orb_amd64.rpm`. The signed OBS
+repository for `zypper` is being set up.
 
 On Debian and Ubuntu the package recommends `glow`, which `apt` installs if it
 is available in your repositories.
