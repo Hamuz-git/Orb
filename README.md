@@ -366,6 +366,9 @@ Orb needs to change.
 
 ## Building a release
 
+This section is for maintainers publishing a new Orb version; you do not need
+it to install Orb.
+
 Releases are built with [GoReleaser](https://goreleaser.com) from
 [.goreleaser.yaml](.goreleaser.yaml). The GitHub Actions workflow in
 [.github/workflows/release.yml](.github/workflows/release.yml) runs on every
