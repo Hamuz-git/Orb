@@ -1,0 +1,27 @@
+# Template file for 'orb'
+pkgname=orb
+version=1.0
+revision=1
+archs="x86_64 aarch64"
+create_wrksrc=yes
+build_wrksrc="Orb-${version}"
+build_style=go
+go_import_path="github.com/Hamuz-git/Orb"
+go_package="./cmd/orb"
+short_desc="One command for all your package managers"
+maintainer="Hamuz-git <launchpad.skylight797@passinbox.com>"
+license="GPL-3.0-only"
+homepage="https://github.com/Hamuz-git/Orb"
+changelog="https://github.com/Hamuz-git/Orb/releases"
+distfiles="https://github.com/Hamuz-git/Orb/archive/refs/tags/v${version}.tar.gz"
+checksum=6c1ca430d58866797eed5c9e43753dfffebdffaadeeb47c795742808d17403ea
+
+post_patch() {
+	# v1.0 asks for Go 1.27.3, but Orb has no external dependencies and the
+	# code compiles with Go 1.22, which is what stable distributions ship.
+	sed -i 's/^go 1\.27\.3$/go 1.22/' go.mod
+}
+
+post_install() {
+	vdoc README.md
+}

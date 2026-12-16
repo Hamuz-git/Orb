@@ -1,0 +1,6 @@
+Orb unifies the commands of many package managers under one command line
+interface. Say what you want to do, and Orb picks the right manager and builds
+the right command, with familiar syntax and smarter behavior.
+
+Supported managers include pkgin, pkg, apt, dnf, pacman, zypper, apk, xbps,
+emerge, brew, port, winget and choco.

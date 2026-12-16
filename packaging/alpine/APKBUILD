@@ -1,0 +1,36 @@
+# Maintainer: Hamuz-git <launchpad.skylight797@passinbox.com>
+pkgname=orb
+pkgver=1.0
+pkgrel=0
+pkgdesc="One command for all your package managers"
+url="https://github.com/Hamuz-git/Orb"
+arch="x86_64 aarch64"
+license="GPL-3.0-only"
+makedepends="go"
+options="net" # Go packages are checked for network access at build time
+subpackages="$pkgname-doc"
+source="$pkgname-$pkgver.tar.gz::https://github.com/Hamuz-git/Orb/archive/refs/tags/v$pkgver.tar.gz"
+builddir="$srcdir/Orb-$pkgver"
+
+prepare() {
+	cd "$builddir"
+	# v1.0 asks for Go 1.27.3, but Orb has no external dependencies and the
+	# code compiles with Go 1.22, which is what stable distributions ship.
+	sed -i 's/^go 1\.27\.3$/go 1.22/' go.mod
+}
+
+build() {
+	cd "$builddir"
+	CGO_ENABLED=0 GOTOOLCHAIN=local go build -trimpath -o orb ./cmd/orb
+}
+
+package() {
+	cd "$builddir"
+	install -Dm755 orb "$pkgdir/usr/bin/orb"
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}
+
+sha512sums="
+87cc4485e81b0d3acf4d1ef2f6b8679fc3a92406c9717abdcf3ad6913d78e1fc33c03854a655a4b4507d0c5649c493b5dfed76090feab2bad0368c1458e160a3  orb-1.0.tar.gz
+"

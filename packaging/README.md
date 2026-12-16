@@ -13,9 +13,15 @@ below either serves those files or repackages them.
 | COPR (Fedora) | **live** at `hamuz/orb` | update `orb.spec` and upload the new SRPM |
 | openSUSE (OBS) | files ready in `obs/`, project not created | you: OBS account, then `osc` |
 | PPA (Ubuntu) | **live** at `ppa:hamuz/orb` | `sudo add-apt-repository ppa:hamuz/orb && sudo apt install orb` |
-| aqua-registry | [PR #66176](https://github.com/aquaproj/aqua-registry/pull/66176) open | merged by aqua maintainers |
+| aqua-registry | **live** (merged 2026-12-16) | update the registry entry on new releases |
 | Docker (GHCR) | built by `.github/workflows/docker.yml` on tags | `docker run --rm ghcr.io/hamuz-git/orb` |
 | Chocolatey | files ready in `choco/` | you: account + API key, then moderation |
+| Void Linux (xbps) | files ready in `void/`; `xbps-src pkg orb` passed | PR to `void-packages` |
+| Alpine (apk) | files ready in `alpine/`; `abuild -r` passed | MR on GitLab `alpine/aports` |
+| Gentoo (emerge) | files ready in `gentoo/` (not built on Gentoo) | PR to `gentoo/guru` |
+| FreeBSD (pkg) | files ready in `freebsd/` (not tested on FreeBSD) | Bugzilla / ports PR |
+| NetBSD (pkgin) | files ready in `netbsd/` (not tested on NetBSD) | pkgsrc PR |
+| macOS (port) | file ready in `macports/` (not tested on macOS) | MacPorts Trac |
 
 Everything here needs the repository to be **public**.
 
@@ -234,10 +240,10 @@ sections of a Go binary and aborts the build otherwise.
 
 ## aqua-registry
 
-The package is in review in
+Merged on 2026-12-16:
 [aquaproj/aqua-registry#66176](https://github.com/aquaproj/aqua-registry/pull/66176).
 It covers Linux, macOS and Windows on amd64/arm64 and verifies the archives with
-`checksums.txt`. Once merged:
+`checksums.txt`:
 
 ```sh
 aqua g -i Hamuz-git/Orb
@@ -246,7 +252,9 @@ orb help
 
 The registry entry maps the lowercase `orb` binary explicitly, because the
 repository name is `Orb`. The scaffold commit was generated with `argd s` and
-tested with `argd t` on all six supported environments.
+tested with `argd t` on all six supported environments. For a new version,
+update `pkgs/Hamuz-git/Orb/registry.yaml` and `pkg.yaml` in aqua-registry
+with a pull request.
 
 ## Docker (GHCR)
 
@@ -279,6 +287,31 @@ It has not been run, because Chocolatey needs Windows.
 
 The package goes through moderation, which can take a few days.
 
+## Additional distributions (files ready, not submitted)
+
+These packages all build Orb from the v1.0 source archive. The tag predates
+commit `12304fb`, which only changed `go.mod` from `go 1.27.3` to `go 1.22`
+(no Go source changed, and Orb has no external dependencies), so the packages
+lower that directive where the build uses Go modules. Each folder has a
+`README.md` with the exact submission commands.
+
+- **Void Linux (xbps)**: `void/template`. Tested with `xbps-src pkg orb` in a
+  Void container; produced `orb-1.0_1.x86_64.xbps`, static binary, `orb help`
+  works. Submit a PR to `void-packages`.
+- **Alpine (apk)**: `alpine/APKBUILD`. Tested on Alpine 3.22 with `abuild -r`;
+  `orb-1.0-r0.apk` and `orb-doc-1.0-r0.apk` built, installed and `orb help`
+  works. Submit an MR on GitLab `alpine/aports` (requires a GitLab account).
+- **Gentoo (emerge)**: `gentoo/orb-1.0.ebuild` and `Manifest` for the GURU
+  overlay. Only syntax-checked (`bash -n`); needs a Gentoo/`pkgcheck` test.
+  Submit a PR to `gentoo/guru`.
+- **FreeBSD (pkg)**: `freebsd/` (`Makefile`, `distinfo`, `pkg-descr`). Builds
+  in GOPATH mode because the `v1.0` tag is not valid semver. Not tested on
+  FreeBSD; run `make makesum`, `make stage` and `portlint` before submitting.
+- **NetBSD (pkgin)**: `netbsd/pkgsrc/sysutils/orb/`. Not tested on NetBSD; run
+  `make install` and `pkglint` before submitting.
+- **macOS (port)**: `macports/Portfile`. Not tested; needs `port lint` and a
+  Trac ticket.
+
 ## What is not planned
 
 - **Snap and Flatpak**: both sandbox the app. Orb has to run `apt`, `pacman`,
@@ -300,3 +333,7 @@ The package goes through moderation, which can take a few days.
    `obs/orb.changes`, then commit with `osc`.
 9. Update the version and the dates in `ppa/debian/changelog` and upload.
 10. Update `choco/` and push.
+11. Update the source packages: `void/template` (version and `checksum`),
+    `alpine/APKBUILD` (version and `sha512sums`), `gentoo/orb-<version>.ebuild`
+    + `Manifest`, `freebsd/` (version and `distinfo`), `netbsd/` (version and
+    `distinfo`) and `macports/Portfile` (version and checksums).

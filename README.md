@@ -40,6 +40,7 @@ ships the binaries together with a `checksums.txt` file.
 | COPR (Fedora) | `sudo dnf copr enable hamuz/orb` | Fedora, signed metadata |
 | PPA (Ubuntu) | `sudo add-apt-repository ppa:hamuz/orb` | Ubuntu 24.04+ |
 | Go install | `go install github.com/Hamuz-git/Orb/cmd/orb@latest` | Go 1.22+ |
+| aqua | `aqua g -i Hamuz-git/Orb` | declarative, reproducible CLI setups |
 | Docker (GHCR) | `docker run --rm ghcr.io/hamuz-git/orb` | containers, CI, demos |
 | From source | `go build -o orb ./cmd/orb` | Go 1.22+ |
 
@@ -197,11 +198,11 @@ For Ubuntu 26.04 (Resolute) and later, copy the published package from noble:
 
 - **AUR** (`orb-bin`): `PKGBUILD` and `.SRCINFO` ready in `packaging/aur/`,
   blocked by globally paused AUR registrations.
-- **aqua**: package submitted in
-  [aquaproj/aqua-registry#66176](https://github.com/aquaproj/aqua-registry/pull/66176).
-  Once merged: `aqua g -i Hamuz-git/Orb`.
 - **Chocolatey**: `orb.nuspec` ready in `packaging/choco/`, needs a Windows
   machine and an API key.
+- **Void, Alpine, Gentoo, FreeBSD, NetBSD, MacPorts**: source packages are
+  prepared in `packaging/` and waiting to be submitted to each distribution
+  (see [packaging/README.md](packaging/README.md)).
 
 ### Go install
 
@@ -214,6 +215,19 @@ go install github.com/Hamuz-git/Orb/cmd/orb@latest
 
 The binary is written to `$GOBIN` (or `$(go env GOPATH)/bin`). API documentation
 lives on [pkg.go.dev](https://pkg.go.dev/github.com/Hamuz-git/Orb).
+
+### aqua
+
+Orb is in [aqua-registry](https://github.com/aquaproj/aqua-registry), so aqua can
+install it on Linux, macOS and Windows for amd64 and arm64:
+
+```sh
+aqua g -i Hamuz-git/Orb
+orb help
+```
+
+The registry entry pins the download URL and verifies the release archives
+against `checksums.txt`.
 
 ### Docker (GHCR)
 

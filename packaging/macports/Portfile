@@ -1,0 +1,31 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           golang 1.0
+
+name                orb
+version             1.0
+
+go.setup            github.com/Hamuz-git/Orb 1.0 v
+go.toolchain_min    1.22
+
+description         One command for all your package managers
+long_description    {*}${description}
+
+categories          sysutils
+license             GPL-3
+maintainers         {launchpad.skylight797@passinbox.com}
+homepage            https://github.com/Hamuz-git/Orb
+
+checksums           rmd160  9c890d4b2603923be9f1bd85332b7f14c5054380 \
+                    sha256  6c1ca430d58866797eed5c9e43753dfffebdffaadeeb47c795742808d17403ea \
+                    size    40235
+
+build.target        ./cmd/orb
+
+destroot {
+    xinstall -m 0755 ${worksrcpath}/orb ${destroot}${prefix}/bin/orb
+    xinstall -d -m 0755 ${destroot}${prefix}/share/doc/${name}
+    xinstall -m 0644 ${worksrcpath}/LICENSE ${destroot}${prefix}/share/doc/${name}/LICENSE
+    xinstall -m 0644 ${worksrcpath}/README.md ${destroot}${prefix}/share/doc/${name}/README.md
+}
