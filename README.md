@@ -190,7 +190,8 @@ sudo zypper install orb
 ### PPA (Ubuntu)
 
 The Ubuntu PPA is live at
-[`ppa:hamuz/orb`](https://launchpad.net/~hamuz/+archive/ubuntu/orb):
+[`ppa:hamuz/orb`](https://launchpad.net/~hamuz/+archive/ubuntu/orb) for Ubuntu
+24.04 (Noble) and 26.04 (Resolute):
 
 ```sh
 sudo add-apt-repository ppa:hamuz/orb
@@ -198,12 +199,6 @@ sudo apt update
 sudo apt install orb
 orb help
 ```
-
-For Ubuntu 26.04 (Resolute) and later, copy the published package from noble:
-
-1. https://launchpad.net/~hamuz/+archive/ubuntu/orb/+copy-packages
-2. source `orb 1.0` from **noble** → destination **Resolute**
-3. tick **Rebuild the copied sources** → **Copy packages**
 
 ### Not yet published
 
