@@ -3,6 +3,10 @@
 Packaging for the [Open Build Service](https://build.opensuse.org), the build
 service behind the `zypper` repositories used by openSUSE Tumbleweed and Leap.
 
+The project is **live** at
+<https://build.opensuse.org/project/show/home:Hamuz:orb>. All four builds
+(Tumbleweed x86_64/aarch64 and Leap 16.0 x86_64/aarch64) succeeded.
+
 The package repackages the static Linux release binaries, exactly like the COPR
 package. `_service` downloads both archives from the GitHub release; the spec
 checks their SHA-256 and installs the one matching the build architecture.

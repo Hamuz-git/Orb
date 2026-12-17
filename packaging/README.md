@@ -11,7 +11,7 @@ below either serves those files or repackages them.
 | winget | manifest ready, [PR #504101](https://github.com/microsoft/winget-pkgs/pull/504101) open | merged by the winget team |
 | AUR (`orb-bin`) | files ready in `aur/` | blocked: AUR registration is globally paused |
 | COPR (Fedora) | **live** at `hamuz/orb` | update `orb.spec` and upload the new SRPM |
-| openSUSE (OBS) | files ready in `obs/`, project not created | you: OBS account, then `osc` |
+| openSUSE (OBS) | **live** at `home:Hamuz:orb` (all 4 builds passed) | update `obs/` and commit with `osc` |
 | PPA (Ubuntu) | **live** at `ppa:hamuz/orb` | `sudo add-apt-repository ppa:hamuz/orb && sudo apt install orb` |
 | Docker (GHCR) | built by `.github/workflows/docker.yml` on tags | `docker run --rm ghcr.io/hamuz-git/orb` |
 | Chocolatey | files ready in `choco/` | you: account + API key, then moderation |
@@ -168,8 +168,8 @@ does not compile anything and does not depend on the Go version of the chroot.
 the GitHub release; `orb.spec` verifies their SHA-256 and installs the binary
 matching the build architecture.
 
-Create the project and package on the [Open Build Service](https://build.opensuse.org)
-(replace `hamuz` with your OBS username):
+The project is live at <https://build.opensuse.org/project/show/home:Hamuz:orb>.
+It was created on the [Open Build Service](https://build.opensuse.org) with:
 
 ```sh
 osc meta prj home:Hamuz:orb -F obs/project.xml

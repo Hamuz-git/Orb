@@ -37,6 +37,7 @@ the exact release configuration live in this repository.
 | Homebrew tap | `brew install Hamuz-git/tap/orb` | macOS and Linux |
 | Scoop bucket | `scoop install orb` | Windows |
 | COPR (Fedora) | `sudo dnf copr enable hamuz/orb` | Fedora, signed metadata |
+| OBS (openSUSE) | `sudo zypper addrepo <repo URL> hamuz-orb` | openSUSE, signed metadata |
 | PPA (Ubuntu) | `sudo add-apt-repository ppa:hamuz/orb` | Ubuntu 24.04+ |
 | Go install | `go install github.com/Hamuz-git/Orb/cmd/orb@latest` | Go 1.22+ |
 | Docker (GHCR) | `docker run --rm ghcr.io/hamuz-git/orb` | containers, CI, demos |
@@ -101,7 +102,7 @@ archives. They install `orb` in `/usr/bin` and the license and the README in
 |---|---|---|
 | Debian, Ubuntu, Mint | `orb_amd64.deb`, `orb_arm64.deb` | `sudo apt install ./orb_amd64.deb` |
 | Fedora, RHEL | `orb_amd64.rpm`, `orb_arm64.rpm` | `sudo dnf install ./orb_amd64.rpm` |
-| openSUSE | `orb_amd64.rpm`, `orb_arm64.rpm` | `sudo zypper install --allow-unsigned-rpm ./orb_amd64.rpm` |
+| openSUSE | `orb_amd64.rpm`, `orb_arm64.rpm` | use the signed [OBS repository](#obs-opensuse) |
 | Alpine | `orb_amd64.apk`, `orb_arm64.apk` | `sudo apk add --allow-untrusted ./orb_amd64.apk` |
 | Arch Linux | `orb_amd64.pkg.tar.zst`, `orb_arm64.pkg.tar.zst` | `sudo pacman -U orb_amd64.pkg.tar.zst` |
 
@@ -110,23 +111,11 @@ Download them from the
 with `releases/latest/download/<file>`.
 
 The release packages are **not signed with a PGP key**, so Fedora 41 and newer
-and openSUSE refuse them by default. On Fedora use the COPR repository instead,
-which serves signed repository metadata and a working `dnf install`:
-
-```sh
-sudo dnf copr enable hamuz/orb
-sudo dnf install orb
-```
-
-If you prefer the standalone package, use:
-
-```sh
-sudo rpm -i --nosignature --nodeps orb_amd64.rpm
-```
-
-On openSUSE, `zypper` accepts the standalone package with
-`sudo zypper install --allow-unsigned-rpm ./orb_amd64.rpm`. The signed OBS
-repository for `zypper` is being set up.
+and openSUSE refuse them by default. Use a repository instead: COPR for Fedora
+and OBS for openSUSE both serve signed metadata and a working install. If you
+prefer the standalone RPM, use `sudo rpm -i --nosignature --nodeps orb_amd64.rpm`
+on Fedora or `sudo zypper install --allow-unsigned-rpm ./orb_amd64.rpm` on
+openSUSE.
 
 On Debian and Ubuntu the package recommends `glow`, which `apt` installs if it
 is available in your repositories.
@@ -169,6 +158,34 @@ install above works with `dnf`:
 sudo dnf copr enable hamuz/orb
 sudo dnf install orb
 ```
+
+### OBS (openSUSE)
+
+The [OBS repository](https://build.opensuse.org/project/show/home:Hamuz:orb)
+publishes signed packages for Tumbleweed and Leap 16.0 on x86_64 and aarch64.
+Pick the repository for your release and architecture:
+
+```sh
+# Tumbleweed x86_64
+sudo zypper addrepo -f \
+  https://download.opensuse.org/repositories/home:/Hamuz:/orb/openSUSE_Tumbleweed/ \
+  hamuz-orb
+
+# Tumbleweed aarch64
+sudo zypper addrepo -f \
+  https://download.opensuse.org/repositories/home:/Hamuz:/orb/openSUSE_Tumbleweed_ARM/ \
+  hamuz-orb
+
+# Leap 16.0 (x86_64 or aarch64)
+sudo zypper addrepo -f \
+  https://download.opensuse.org/repositories/home:/Hamuz:/orb/openSUSE_Leap_16.0/ \
+  hamuz-orb
+
+sudo zypper refresh
+sudo zypper install orb
+```
+
+`zypper` imports the OBS signing key when you confirm the repository.
 
 ### PPA (Ubuntu)
 
