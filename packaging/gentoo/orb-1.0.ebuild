@@ -1,7 +1,7 @@
 # Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
-EAPI=8
+EAPI=9
 
 inherit go-module
 
@@ -23,10 +23,10 @@ src_prepare() {
 }
 
 src_compile() {
-	CGO_ENABLED=0 ego build -trimpath -o orb ./cmd/orb
+	ego build -trimpath -o "${PN}" ./cmd/orb
 }
 
 src_install() {
-	dobin orb
-	dodoc README.md
+	dobin "${PN}"
+	einstalldocs
 }

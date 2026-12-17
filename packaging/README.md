@@ -17,7 +17,7 @@ below either serves those files or repackages them.
 | Chocolatey | files ready in `choco/` | you: account + API key, then moderation |
 | Void Linux (xbps) | files ready in `void/`; `xbps-src pkg orb` passed | PR to `void-packages` |
 | Alpine (apk) | files ready in `alpine/`; `abuild -r` passed | MR on GitLab `alpine/aports` |
-| Gentoo (emerge) | files ready in `gentoo/` (not built on Gentoo) | PR to `gentoo/guru` |
+| Gentoo (emerge) | files ready in `gentoo/` (not built on Gentoo) | PR on Codeberg `gentoo/guru` |
 | FreeBSD (pkg) | files ready in `freebsd/` (not tested on FreeBSD) | Bugzilla / ports PR |
 | NetBSD (pkgin) | files ready in `netbsd/` (not tested on NetBSD) | pkgsrc PR |
 | macOS (port) | file ready in `macports/` (not tested on macOS) | MacPorts Trac |
@@ -284,7 +284,7 @@ lower that directive where the build uses Go modules. Each folder has a
   works. Submit an MR on GitLab `alpine/aports` (requires a GitLab account).
 - **Gentoo (emerge)**: `gentoo/orb-1.0.ebuild` and `Manifest` for the GURU
   overlay. Only syntax-checked (`bash -n`); needs a Gentoo/`pkgcheck` test.
-  Submit a PR to `gentoo/guru`.
+  Submit a PR on Codeberg `gentoo/guru`.
 - **FreeBSD (pkg)**: `freebsd/` (`Makefile`, `distinfo`, `pkg-descr`). Builds
   in GOPATH mode because the `v1.0` tag is not valid semver. Not tested on
   FreeBSD; run `make makesum`, `make stage` and `portlint` before submitting.
