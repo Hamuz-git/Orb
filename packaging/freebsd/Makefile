@@ -3,7 +3,7 @@ DISTVERSIONPREFIX=	v
 DISTVERSION=	1.0
 CATEGORIES=	sysutils
 
-MAINTAINER=	launchpad.skylight797@passinbox.com
+MAINTAINER=	167613349+Hamuz-git@users.noreply.github.com
 COMMENT=	One command for all your package managers
 WWW=		https://github.com/Hamuz-git/Orb
 

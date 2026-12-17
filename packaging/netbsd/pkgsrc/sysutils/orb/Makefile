@@ -7,7 +7,7 @@ MASTER_SITES=	${MASTER_SITE_GITHUB:=Hamuz-git/}
 GITHUB_PROJECT=	Orb
 GITHUB_TAG=	v1.0
 
-MAINTAINER=	launchpad.skylight797@passinbox.com
+MAINTAINER=	167613349+Hamuz-git@users.noreply.github.com
 HOMEPAGE=	https://github.com/Hamuz-git/Orb
 COMMENT=	One command for all your package managers
 LICENSE=	gnu-gpl-v3

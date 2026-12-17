@@ -14,7 +14,7 @@ long_description    {*}${description}
 
 categories          sysutils
 license             GPL-3
-maintainers         {launchpad.skylight797@passinbox.com}
+maintainers         {167613349+Hamuz-git@users.noreply.github.com}
 homepage            https://github.com/Hamuz-git/Orb
 
 checksums           rmd160  9c890d4b2603923be9f1bd85332b7f14c5054380 \
