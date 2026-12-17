@@ -17,7 +17,7 @@ below either serves those files or repackages them.
 | Chocolatey | files ready in `choco/` | you: account + API key, then moderation |
 | Void Linux (xbps) | files ready in `void/`; `xbps-src pkg orb` passed | PR to `void-packages` |
 | Alpine (apk) | files ready in `alpine/`; `abuild -r` passed | MR on GitLab `alpine/aports` |
-| Gentoo (emerge) | files ready in `gentoo/` (not built on Gentoo) | PR on Codeberg `gentoo/guru` |
+| Gentoo (emerge) | [PR #230](https://codeberg.org/gentoo/guru/pulls/230) open | merged by GURU maintainers |
 | FreeBSD (pkg) | files ready in `freebsd/` (not tested on FreeBSD) | Bugzilla / ports PR |
 | NetBSD (pkgin) | files ready in `netbsd/` (not tested on NetBSD) | pkgsrc PR |
 | macOS (port) | file ready in `macports/` (not tested on macOS) | MacPorts Trac |
