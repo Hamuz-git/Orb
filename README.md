@@ -222,6 +222,15 @@ go install github.com/Hamuz-git/Orb/cmd/orb@latest
 The binary is written to `$GOBIN` (or `$(go env GOPATH)/bin`). API documentation
 lives on [pkg.go.dev](https://pkg.go.dev/github.com/Hamuz-git/Orb).
 
+### pkgit
+
+[pkgit](https://git.symlinx.net/pkgit) builds and installs Orb directly from
+git with `pkgit -i https://github.com/Hamuz-git/Orb.git`; **Go must be
+installed** (`./cmd/orb` is compiled locally).
+With pkgit 1.2.0 `pkgit -r Orb.git` crashes, so to uninstall Orb remove
+`~/.local/bin/orb` by hand (and the source copy in
+`~/.local/share/pkgit/Orb.git` if you also want it gone from `pkgit -l`).
+
 ### Docker (GHCR)
 
 A container image with the static binary is published to the GitHub Container
