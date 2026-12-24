@@ -225,11 +225,24 @@ lives on [pkg.go.dev](https://pkg.go.dev/github.com/Hamuz-git/Orb).
 ### pkgit
 
 [pkgit](https://git.symlinx.net/pkgit) builds and installs Orb directly from
-git with `pkgit -i https://github.com/Hamuz-git/Orb.git`; **Go must be
-installed** (`./cmd/orb` is compiled locally).
-With pkgit 1.2.0 `pkgit -r Orb.git` crashes, so to uninstall Orb remove
-`~/.local/bin/orb` by hand (and the source copy in
-`~/.local/share/pkgit/Orb.git` if you also want it gone from `pkgit -l`).
+git with `pkgit -i https://github.com/Hamuz-git/Orb.git`; **Go and Git must be
+installed** (`./cmd/orb` is compiled locally and pkgit fetches the repository
+with `git`). `glow` is optional: without it `orb help` prints the raw Markdown
+(see [Optional: full-screen help](#optional-full-screen-help)).
+
+pkgit 1.2.0 has several bugs with packages that use `bldit.lua` such as Orb:
+`pkgit -u` reports `Orb.git is already up to date` without updating it,
+`pkgit -r Orb.git` and `pkgit -f -i Orb.git` crash with a Lua error, and
+`pkgit -i .` does not copy the local source into `~/.local/share/pkgit`.
+Until those fixes land:
+
+- to update or reinstall Orb, remove `~/.local/share/pkgit/Orb.git` and run
+  `pkgit -i https://github.com/Hamuz-git/Orb.git` again (or `pkgit -i Orb.git`
+  if the repository is already listed in `~/.config/pkgit/repos.lua`);
+- to uninstall Orb, remove `~/.local/bin/orb` and
+  `~/.local/share/pkgit/Orb.git` by hand;
+- the `'dependencies' is not a table` and `'targets' is not a table` messages
+  during install are harmless fallback noise; add `-q` to hide them.
 
 ### Docker (GHCR)
 
